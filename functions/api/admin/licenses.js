@@ -46,7 +46,7 @@ export async function onRequestPost(context) {
       const rows = await dbRequest(auth.env, "martator_licenses", {
         method: "POST",
         headers: { Prefer: "return=representation" },
-        body: JSON.stringify([{ key_hash: keyHash, user_id: userId, plan, status: "active", expires_at: expiresAt }])
+        body: JSON.stringify([{ key_hash: keyHash, license_key: key, user_id: userId, plan, status: "active", expires_at: expiresAt }])
       });
       return json({ license: { ...(rows?.[0] || {}), key } }, 201);
     }
