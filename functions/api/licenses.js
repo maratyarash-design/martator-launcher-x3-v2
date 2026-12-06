@@ -27,6 +27,24 @@ export async function onRequestPost(context) {
   if (!context.env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: "Сервер лицензий не настроен." }, 503);
   let input;
   try { input = await context.request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
+  if (input.action === "claim_free") {
+    try {
+      const existing = await dbRequest(context.env, "martator_licenses?select=id,plan,status&user_id=eq." + auth.user.id + "&plan=eq.FREE&status=eq.active&limit=1");
+      if (existing?.[0]) return json({ valid: true, plan: "FREE", alreadyOwned: true });
+      const licenseKey = "MARTATOR-FREE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+      const keyHash = await sha256(licenseKey);
+      const created = await dbRequest(context.env, "martator_licenses", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify([{ key_hash: keyHash, user_id: auth.user.id, plan: "FREE", status: "active" }])
+      });
+      if (!created?.[0]) throw new Error("Не удалось создать бесплатную лицензию.");
+      return json({ valid: true, plan: "FREE", licenseKey }, 201);
+    } catch (error) {
+      return json({ error: error.message || "Не удалось подключить FREE." }, 500);
+    }
+  }
+
   if (input.action !== "activate" || typeof input.key !== "string") return json({ error: "Некорректный запрос активации." }, 400);
 
   try {
