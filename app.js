@@ -49,7 +49,7 @@ if (canvas && !canvas.dataset.snowInitialized) {
     }
     const delta = lastFrame ? Math.min((timestamp - lastFrame) / 16.67, 2) : 1;
     lastFrame = timestamp;
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.clearRect(0, 0, snowWidth, snowHeight);
     for (const f of flakes) {
       ctx.beginPath();
       ctx.fillStyle = `rgba(220,237,255,${f.alpha})`;
