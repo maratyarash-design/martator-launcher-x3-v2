@@ -163,3 +163,13 @@ document.querySelectorAll('[data-download-open]').forEach(button=>button.addEven
 document.querySelectorAll('[data-download-close]').forEach(button=>button.addEventListener('click',closeDownloadModal));
 downloadModal?.addEventListener('click',event=>{if(event.target===downloadModal)closeDownloadModal();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDownloadModal();});
+
+
+// Dedicated library window, available from the navigation and the right-side menu.
+const libraryModal=document.getElementById('libraryModal');
+const openLibraryModal=()=>{if(libraryModal){closeDrawer();libraryModal.hidden=false;document.body.style.overflow='hidden';}};
+const closeLibraryModal=()=>{if(libraryModal){libraryModal.hidden=true;document.body.style.overflow='';}};
+document.querySelectorAll('[data-library-open]').forEach(control=>control.addEventListener('click',event=>{event.preventDefault();document.querySelector('nav.open')?.classList.remove('open');document.getElementById('menuToggle')?.setAttribute('aria-expanded','false');openLibraryModal();}));
+document.querySelectorAll('[data-library-close]').forEach(control=>control.addEventListener('click',closeLibraryModal));
+libraryModal?.addEventListener('click',event=>{if(event.target===libraryModal)closeLibraryModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLibraryModal();});
