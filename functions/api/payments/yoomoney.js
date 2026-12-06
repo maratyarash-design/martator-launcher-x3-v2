@@ -9,7 +9,7 @@ async function verifySignature(params, secret) {
   if (!supplied || !secret) return false;
   const pairs = [...params.entries()]
     .filter(([key]) => key !== "sign")
-    .sort(([a], [b]) => a.localeCompare(b, "en"));
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   const payload = pairs.map(([key, value]) => key + "=" + encodeRFC3986(value)).join("&");
   const cryptoKey = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
@@ -42,6 +42,10 @@ export async function onRequestPost(context) {
   try {
     const raw = await request.text();
     const params = new URLSearchParams(raw);
+    // ЮMoney's "Протестировать" ping may be completely empty; acknowledge it without processing.
+    if (!params.get("operation_id") && !params.get("label") && !params.get("sign")) {
+      return new Response("OK", { status: 200 });
+    }
     if (!await verifySignature(params, env.YOOMONEY_NOTIFICATION_SECRET)) {
       return json({ error: "Invalid notification signature." }, 401);
     }
