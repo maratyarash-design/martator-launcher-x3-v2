@@ -1,6 +1,6 @@
 import { authenticate, dbRequest, json, sha256 } from "../_shared/admin.js";
 
-const DEVICE_LIMITS = { START: 1, PRO: 2, ULTRA: 3, LIFETIME: null };
+const DEVICE_LIMITS = { FREE: 1, PRO: 2, LIFETIME: null };
 
 export async function onRequestGet(context) {
   const auth = await authenticate(context);
