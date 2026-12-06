@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050608">
+  <meta name="robots" content="noindex,nofollow">
+  <title>SUPER ADMIN — MARTATOR X3</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-page{max-width:1180px;margin:0 auto;padding:64px 22px 100px;min-height:75vh}
+    .admin-shell{padding:clamp(20px,4vw,42px);border:1px solid rgba(143,196,255,.25);border-radius:20px;background:linear-gradient(145deg,rgba(17,29,45,.84),rgba(6,11,19,.88));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 24px 80px #0006}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+    .admin-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(105,220,165,.35);border-radius:999px;color:#8ce5b5;background:rgba(35,145,95,.1);font-size:12px;font-weight:800;letter-spacing:.08em}
+    .admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+    .admin-stat{padding:18px;border:1px solid rgba(143,196,255,.16);border-radius:14px;background:rgba(4,9,17,.48)}
+    .admin-stat small{display:block;color:#8fa4bd;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.admin-stat strong{display:block;margin-top:8px;font-size:27px;color:#eef6ff}
+    .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.admin-toolbar input{flex:1;min-width:190px;padding:12px 14px;border:1px solid rgba(143,196,255,.22);border-radius:10px;background:#070d17;color:#eef6ff;font:inherit}
+    .admin-table-wrap{overflow:auto;border:1px solid rgba(143,196,255,.16);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:14px;border-bottom:1px solid rgba(143,196,255,.12);font-size:13px}th{color:#91a9c5;font-size:11px;text-transform:uppercase;letter-spacing:.06em}td{color:#eaf2fc}.admin-role{color:#9bc9ff;font-weight:800}.admin-message{margin:14px 0;padding:13px 15px;border-radius:10px;background:rgba(143,196,255,.08);color:#bdd4ee}.admin-message.error{color:#ffb5b5;background:rgba(180,45,45,.12)}.admin-small{font-size:12px;color:#8fa1b6;line-height:1.6}.admin-action{padding:8px 11px;border:1px solid rgba(143,196,255,.3);border-radius:8px;background:rgba(143,196,255,.1);color:#dcecff;cursor:pointer;font-weight:700}.admin-action:disabled{opacity:.5;cursor:wait}.admin-gate{text-align:center;padding:35px 10px}.admin-gate p{color:#9baabd}
+    @media(max-width:700px){.admin-page{padding:35px 14px 70px}.admin-grid{grid-template-columns:1fr}.admin-shell{padding:19px}}
+  </style>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <a class="brand" href="index.html#home"><span class="brand-mark">M</span><span>MARTATOR <b>X3</b></span></a>
+    <nav aria-label="Главное меню"><a href="index.html#features">Возможности</a><a href="index.html#plans">Тарифы</a><a href="account.html">Личный кабинет</a></nav>
+    <div class="topbar-actions"><a class="account-nav-button" href="account.html">Личный кабинет</a><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button></div>
+  </header>
+  <main class="admin-page">
+    <section class="admin-shell">
+      <div class="admin-top"><div><div class="eyebrow">MARTATOR CONTROL CENTER</div><h1 style="margin:8px 0 4px;font-size:clamp(28px,5vw,46px)">ПАНЕЛЬ <span style="color:#9bc9ff">АДМИНИСТРАТОРА</span></h1><p class="admin-small">Отдельный защищённый вход владельца. Доступ проверяется сервером по идентификатору владельца Supabase.</p></div><span class="admin-tag">● SUPER ADMIN</span></div>
+      <div id="adminLoading" class="admin-message">Проверяем защищённую сессию…</div>
+      <div id="adminSignedOut" class="admin-gate" hidden><h2>Вход главного администратора</h2><p>Войди в аккаунт владельца MARTATOR, зарегистрированный через Supabase Auth.</p><form id="adminLoginForm" style="max-width:420px;margin:22px auto;display:grid;gap:12px;text-align:left"><label class="admin-small" for="adminUsername">Email</label><input id="adminUsername" name="email" type="email" autocomplete="username" required style="padding:13px;border-radius:10px;border:1px solid rgba(143,196,255,.22);background:#070d17;color:#eef6ff;font:inherit"><label class="admin-small" for="adminPassword">Пароль</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required style="padding:13px;border-radius:10px;border:1px solid rgba(143,196,255,.22);background:#070d17;color:#eef6ff;font:inherit"><p id="adminLoginError" class="admin-message error" hidden></p><button class="button primary" id="adminLoginButton" type="submit">Войти в SUPER ADMIN</button></form></div>
+      <div id="adminDenied" class="admin-gate" hidden><h2>Доступ закрыт</h2><p id="adminDeniedText">Этот аккаунт не имеет прав SUPER ADMIN.</p><a class="button secondary" href="account.html">В личный кабинет</a></div>
+      <div id="adminContent" hidden>
+        <div class="admin-grid"><div class="admin-stat"><small>Главный администратор</small><strong style="font-size:16px;margin-top:13px">Marat Yarash</strong></div><div class="admin-stat"><small>Всего лицензий</small><strong id="statLicenses">—</strong></div><div class="admin-stat"><small>Активные лицензии</small><strong id="statActiveLicenses">—</strong></div></div>
+        <div id="adminMessage" class="admin-message" hidden></div>
+        <section style="margin-top:30px"><div class="admin-top"><div><h2 style="margin:0">Лицензии и подписки</h2><p class="admin-small">Выдавай ключ конкретному аккаунту или оставь ID пустым: тогда ключ активирует первый пользователь, который введёт его в личном кабинете.</p></div><button class="button secondary" id="refreshLicenses" type="button">Обновить лицензии</button></div>
+          <form id="createLicenseForm" class="admin-toolbar" style="align-items:center"><input id="licenseUser" placeholder="ID пользователя Supabase (необязательно)"  style="min-width:260px;padding:12px;border-radius:10px;background:#070d17;color:#eef6ff;border:1px solid rgba(143,196,255,.22);font:inherit"><select id="licensePlan" required style="padding:12px;border-radius:10px;background:#070d17;color:#eef6ff;border:1px solid rgba(143,196,255,.22)"><option value="START">START</option><option value="PRO">PRO</option><option value="ULTRA">ULTRA</option><option value="LIFETIME">LIFETIME</option></select><button class="button primary" type="submit">Создать ключ</button></form>
+          <p id="newLicenseKey" class="admin-message" hidden></p><div class="admin-table-wrap"><table style="min-width:650px"><thead><tr><th>Пользователь ID</th><th>Тариф</th><th>Создана</th><th>Истекает</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="licensesBody"><tr><td colspan="6">Загрузка…</td></tr></tbody></table></div></section>
+          <section style="margin-top:30px"><h2>Платежи и покупки</h2><p class="admin-message">История платежей появится после подключения Platega и подтверждения платежей серверным webhook. Сейчас реальные платежи в проект не поступают, поэтому здесь не отображаются фиктивные заказы.</p></section>
+          <section style="margin-top:24px"><h2>Настройки и права</h2><p class="admin-message">SUPER ADMIN имеет полный доступ к функциям этой панели. Список аккаунтов и управление ролями удалены. Обычные пользователи не имеют доступа к этой панели. Проверка владельца выполняется сервером.</p></section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand" href="index.html#home"><span class="brand-mark">M</span><span>MARTATOR <b>X3</b></span></a><span>© 2026 MARTATOR LAUNCHER X3</span><a href="account.html">Личный кабинет</a></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script>
+</body>
+</html>

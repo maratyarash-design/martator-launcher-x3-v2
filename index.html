@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050608">
+  <meta name="description" content="MARTATOR LAUNCHER X3 — лаунчер Minecraft с настройками производительности и стильным интерфейсом.">
+  <title>MARTATOR LAUNCHER X3</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <a class="brand" href="index.html#home"><span class="brand-mark">M</span><span>MARTATOR <b>X3</b></span></a>
+    <nav>
+      <a href="index.html#features">Возможности</a>
+      <a href="index.html#plans">Тарифы</a>
+      <a href="index.html#faq">Вопросы</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="account-nav-button" href="account.html">Личный кабинет</a><button class="profile-trigger" type="button" data-profile-open>Профиль <span class="mini-avatar" data-avatar-initials>М</span></button>
+      <a class="nav-cta" href="index.html#plans">Купить доступ</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> НОВОЕ ПОКОЛЕНИЕ MINECRAFT LAUNCHER</div>
+      <h1>ИГРАЙ.<br><span>БЫСТРЕЕ.</span></h1>
+      <p class="hero-copy">Твой Minecraft. Твои настройки. Твой MARTATOR.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="index.html#plans">Выбрать тариф <span>↗</span></a>
+        <a class="button secondary" href="index.html#features">Узнать больше</a>
+      </div>
+      <div class="hero-note">MINECRAFT JAVA EDITION · WINDOWS</div>
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <div class="hero-symbol">X<span>3</span></div>
+    </section>
+
+    <section class="features section" id="features">
+      <div class="section-heading">
+        <div class="eyebrow">ПОЧЕМУ MARTATOR</div>
+        <h2>ВСЁ НУЖНОЕ.<br><span>В ОДНОМ МЕСТЕ.</span></h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-icon">❄</div><h3>Оптимизация</h3><p>Удобные настройки производительности и поддержка оптимизационных модов.</p></article>
+        <article class="feature-card"><div class="feature-icon">◈</div><h3>Профили игры</h3><p>Настраивай игровые профили и параметры запуска Minecraft.</p></article>
+        <article class="feature-card"><div class="feature-icon">⚙</div><h3>Контроль настроек</h3><p>Управляй версиями игры, Java и выделенной оперативной памятью.</p></article>
+      </div>
+      <p class="fine-print">Фактический прирост FPS зависит от компьютера, версии игры, модов и настроек. Увеличение производительности в 3 раза не гарантируется.</p>
+    </section>
+
+    <section class="pricing section" id="plans">
+      <div class="section-heading centered">
+        <div class="eyebrow">ВЫБЕРИ СВОЙ ДОСТУП</div>
+        <h2>ТВОЙ ТАРИФ <span>X3</span></h2>
+        <p>Количество запусков Minecraft не ограничено на всех тарифах.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <div class="plan-top"><span class="plan-name">START</span><span class="plan-tag">1 ПК</span></div>
+          <div class="price">110 <small>₽</small></div><div class="period">1 месяц</div>
+          <ul><li>Доступ к лаунчеру</li><li>1 компьютер</li><li>Базовые возможности</li><li>Безлимитные запуски</li></ul>
+          <button class="plan-button" data-plan="START">Выбрать START</button>
+        </article>
+        <article class="plan featured">
+          <div class="popular">ПОПУЛЯРНЫЙ</div>
+          <div class="plan-top"><span class="plan-name">PRO</span><span class="plan-tag">2 ПК</span></div>
+          <div class="price">300 <small>₽</small></div><div class="period">3 месяца</div>
+          <ul><li>Расширенные возможности</li><li>До 2 компьютеров</li><li>Больше настроек</li><li>Безлимитные запуски</li></ul>
+          <button class="plan-button" data-plan="PRO">Выбрать PRO</button>
+        </article>
+        <article class="plan">
+          <div class="plan-top"><span class="plan-name">ULTRA</span><span class="plan-tag">3 ПК</span></div>
+          <div class="price">600 <small>₽</small></div><div class="period">6 месяцев</div>
+          <ul><li>Все возможности PRO</li><li>До 3 компьютеров</li><li>Максимальные настройки</li><li>Безлимитные запуски</li></ul>
+          <button class="plan-button" data-plan="ULTRA">Выбрать ULTRA</button>
+        </article>
+        <article class="plan lifetime">
+          <div class="plan-top"><span class="plan-name">LIFETIME</span><span class="plan-tag">∞ ПК</span></div>
+          <div class="price">2689 <small>₽</small></div><div class="period">Навсегда</div>
+          <ul><li>Полный доступ</li><li>Без ограничений по ПК</li><li>Будущие обновления лаунчера</li><li>Безлимитные запуски</li></ul>
+          <button class="plan-button" data-plan="LIFETIME">Выбрать LIFETIME</button>
+        </article>
+      </div>
+      <p class="fine-print centered">Покупка лицензии MARTATOR не заменяет лицензию Minecraft. Для официальной игры может потребоваться собственная учётная запись и лицензия Minecraft.</p>
+    </section>
+
+
+    <section class="download section">
+      <div><div class="eyebrow">СКОРО</div><h2>ГОТОВ К <span>ЗАПУСКУ?</span></h2><p>Загрузка лаунчера появится здесь после публикации первой версии.</p></div>
+      <span class="download-mark">X3</span>
+      <button class="button secondary" disabled>Скачать лаунчер — скоро</button>
+    </section>
+
+    <section class="faq section" id="faq">
+      <div class="section-heading"><div class="eyebrow">ПОМОЩЬ</div><h2>ЧАСТЫЕ <span>ВОПРОСЫ</span></h2></div>
+      <details><summary>На скольких компьютерах можно использовать лицензию?</summary><p>START — 1 ПК, PRO — 2 ПК, ULTRA — 3 ПК, LIFETIME — без ограничений по количеству ПК.</p></details>
+      <details><summary>Есть ли ограничение на количество запусков?</summary><p>Нет. Количество запусков Minecraft не ограничено на всех тарифах.</p></details>
+      <details><summary>Гарантирует ли X3 увеличение FPS ровно в три раза?</summary><p>Нет. Оптимизация помогает настроить игру, но результат зависит от оборудования и конфигурации Minecraft.</p></details>
+      <details><summary>Как купить подписку?</summary><p>Покупка через Platega будет доступна после завершения подключения платёжной системы и автоматической выдачи лицензий.</p></details>
+      <details><summary>Какие способы оплаты планируются?</summary><p>Банковские карты, СБП и криптовалюта — при условии, что соответствующие способы будут активированы платёжным провайдером.</p></details>
+      <details><summary>Использует ли проект серверы Lineage 2?</summary><p>Нет. MARTATOR LAUNCHER X3 — проект для Minecraft Java Edition.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="index.html#home"><span class="brand-mark">M</span><span>MARTATOR <b>X3</b></span></a>
+    <div class="footer-links">
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="agreement.html">Пользовательское соглашение</a>
+      <a href="refund.html">Правила возврата</a>
+      <a href="index.html#plans">Тарифы</a>
+      <a href="https://t.me/Pastamatia" target="_blank" rel="noopener">Поддержка @Pastamatia</a>
+    </div>
+    <span>© 2026 MARTATOR LAUNCHER X3</span><a href="index.html#home">Наверх ↑</a>
+  </footer>
+  <div class="platega-test" hidden></div>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+      <div class="eyebrow">ВЫБРАННЫЙ ТАРИФ</div>
+      <h2 id="modalTitle">START</h2>
+      <p>Подключение Platega и автоматическая выдача лицензий находятся в настройке. Не переводите деньги по сторонним ссылкам и не отправляйте данные карты в поддержку.</p>
+      <button class="button primary" id="modalOk">Понятно</button>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" data-profile-backdrop hidden></div>
+  <aside class="profile-drawer" data-profile-drawer aria-hidden="true">
+    <div class="drawer-head"><div><span class="eyebrow">MARTATOR ACCOUNT</span><h2>Профиль</h2></div><button class="drawer-close" type="button" data-profile-close aria-label="Закрыть">×</button></div>
+    <div class="drawer-user"><img class="drawer-avatar" data-profile-avatar src="" alt="Аватар" hidden><span class="drawer-avatar-fallback" data-avatar-initials>М</span><div><strong data-profile-name>Гость</strong><small data-profile-email>Войди в аккаунт</small></div></div>
+    <nav class="drawer-links" aria-label="Меню профиля">
+      <a href="account.html#cabinetKeys"><span>◈</span> Мои ключи</a><a href="account.html#cabinetPurchases"><span>▣</span> История покупок</a><a href="account.html#activate"><span>⌁</span> Активация ключа</a><a href="account.html#paymentMethods"><span>▤</span> Способы оплаты</a><a href="account.html#cabinetSubscription"><span>♛</span> Моя подписка</a><a href="account.html#cabinetDevices"><span>▣</span> Мои устройства</a><a href="account.html#cabinetPayments"><span>₽</span> История платежей</a><a href="account.html#profileSettings"><span>⚙</span> Настройки профиля</a>
+    </nav>
+    <a class="button primary drawer-login" href="account.html">Войти / Создать аккаунт</a>
+  </aside>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

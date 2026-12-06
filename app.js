@@ -1,0 +1,101 @@
+// Animated snowfall
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+let flakes = [];
+function resizeSnow() {
+  canvas.width = window.innerWidth * devicePixelRatio;
+  canvas.height = window.innerHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  flakes = Array.from({length: Math.min(115, Math.floor(window.innerWidth / 7))}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.8 + .4,
+    speed: Math.random() * .8 + .25,
+    drift: (Math.random() - .5) * .35,
+    alpha: Math.random() * .55 + .2
+  }));
+}
+function drawSnow() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  for (const f of flakes) {
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(220,237,255,${f.alpha})`;
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+    f.y += f.speed;
+    f.x += f.drift + Math.sin(f.y / 75) * .18;
+    if (f.y > window.innerHeight + 5) { f.y = -5; f.x = Math.random() * window.innerWidth; }
+    if (f.x < -5) f.x = window.innerWidth + 5;
+    if (f.x > window.innerWidth + 5) f.x = -5;
+  }
+  requestAnimationFrame(drawSnow);
+}
+window.addEventListener("resize", resizeSnow);
+resizeSnow(); drawSnow();
+
+// Navigation and plan selection
+const nav = document.querySelector("nav");
+const menuToggle = document.getElementById("menuToggle");
+menuToggle.addEventListener("click", () => {
+  const isOpen = nav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  nav.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+}));
+const modal = document.getElementById("modal");
+if (modal) {
+  document.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => {
+    document.getElementById("modalTitle").textContent = button.dataset.plan;
+    modal.hidden = false;
+  }));
+  document.getElementById("modalClose")?.addEventListener("click", () => modal.hidden = true);
+  document.getElementById("modalOk")?.addEventListener("click", () => modal.hidden = true);
+  modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.hidden = true; });
+}
+
+
+
+// Profile drawer on all pages
+const drawer=document.querySelector('[data-profile-drawer]');
+const backdrop=document.querySelector('[data-profile-backdrop]');
+const openDrawer=()=>{if(!drawer||!backdrop)return;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');backdrop.hidden=false;document.body.classList.add('drawer-open');};
+const closeDrawer=()=>{if(!drawer||!backdrop)return;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');backdrop.hidden=true;document.body.classList.remove('drawer-open');};
+document.querySelectorAll('[data-profile-open]').forEach(b=>b.addEventListener('click',openDrawer));
+document.querySelectorAll('[data-profile-close]').forEach(b=>b.addEventListener('click',closeDrawer));
+backdrop?.addEventListener('click',closeDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+// Cabinet tabs and drawer deep links
+function selectCabinetTab(name){const tab=document.querySelector(`[data-cabinet-tab="${name}"]`);if(!tab)return;document.querySelectorAll('[data-cabinet-tab]').forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false');});document.querySelectorAll('.cabinet-view').forEach(v=>v.hidden=v.id!==tab.getAttribute('aria-controls'));}
+document.querySelectorAll('[data-cabinet-tab]').forEach(tab=>tab.addEventListener('click',()=>selectCabinetTab(tab.dataset.cabinetTab)));
+const initialTab=({'#cabinetKeys':'keys','#activate':'keys','#cabinetPurchases':'purchases','#cabinetSubscription':'subscription','#cabinetDevices':'devices','#cabinetPayments':'payments','#paymentMethods':'methods','#profileSettings':'profile'})[location.hash];if(initialTab)selectCabinetTab(initialTab);
+document.querySelectorAll('[data-drawer-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();selectCabinetTab(a.dataset.drawerTab);closeDrawer();if(a.hash==='#activate')document.getElementById('activationKey')?.focus();document.getElementById('cabinet')?.scrollIntoView({behavior:'smooth',block:'start'});}));
+window.addEventListener('load',async()=>{
+ const $=id=>document.getElementById(id);const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ const showMessage=(id,message,error=false)=>{const el=$(id);if(!el)return;el.textContent=message;el.hidden=false;el.classList.toggle('account-error',error);};
+ const cfg=window.MARTATOR_CONFIG||{};
+ if(!$('authLoading')){try{if(window.supabase?.createClient&&cfg.SUPABASE_URL&&!cfg.SUPABASE_URL.includes('YOUR_PROJECT_REF')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE')){const publicClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});window.martatorSupabase=publicClient;const {data:{session}}=await publicClient.auth.getSession();if(session){const {data:{user}}=await publicClient.auth.getUser();const {data:profile}=await publicClient.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle();const name=profile?.display_name||user.user_metadata?.full_name||user.email||'Пользователь';document.querySelectorAll('[data-profile-name]').forEach(x=>x.textContent=name);document.querySelectorAll('[data-profile-email]').forEach(x=>x.textContent=user.email||'');const url=profile?.avatar_url;document.querySelectorAll('[data-profile-avatar]').forEach(img=>{if(url){img.src=url;img.hidden=false;}});document.querySelectorAll('[data-avatar-initials]').forEach(x=>{x.textContent=name.trim().charAt(0).toUpperCase();x.hidden=!!url;});const login=document.querySelector('.drawer-login');if(login)login.textContent='Открыть личный кабинет';}}}catch(e){console.warn('Profile drawer session lookup failed',e.message);}return;}
+ try{
+  if(!window.supabase?.createClient||!cfg.SUPABASE_URL||cfg.SUPABASE_URL.includes('YOUR_PROJECT_REF')||!cfg.SUPABASE_ANON_KEY||cfg.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE'))throw new Error('Сначала настрой config.js: SUPABASE_URL и SUPABASE_ANON_KEY.');
+  const client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.martatorSupabase=client;
+  let mode='signin';const setMode=m=>{mode=m;setText('authModeLabel',m==='signup'?'Создание аккаунта MARTATOR':'Вход в MARTATOR');setText('authSubmit',m==='signup'?'Создать аккаунт':'Войти');setText('authSwitch',m==='signup'?'Уже есть аккаунт? Войти':'Создать аккаунт');};setMode(mode);
+  $('authSwitch')?.addEventListener('click',()=>setMode(mode==='signin'?'signup':'signin'));
+  $('authForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=$('authSubmit');btn.disabled=true;try{const email=$('authEmail').value.trim(),password=$('authPassword').value;const result=mode==='signup'?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/account.html'}}):await client.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==='signup'&&!result.data.session)showMessage('authError','Аккаунт создан. Подтверди email по письму Supabase, затем войди.');}catch(err){showMessage('authError',err.message||'Ошибка авторизации.',true);}finally{btn.disabled=false;}});
+  const oauth=async provider=>{const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/account.html'}});if(error)showMessage('authError',error.message,true);};
+  $('googleAuth')?.addEventListener('click',()=>oauth('google'));$('microsoftAuth')?.addEventListener('click',()=>oauth('azure'));
+  const api=async(path,options={})=>{const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Войди в аккаунт.');const res=await fetch(path,{...options,headers:{Authorization:`Bearer ${session.access_token}`,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})},cache:'no-store'});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`Ошибка сервера (${res.status})`);return data;};
+  const updateAvatars=(url,name,email)=>{document.querySelectorAll('[data-profile-avatar]').forEach(img=>{if(url){img.src=url;img.hidden=false;}else{img.removeAttribute('src');img.hidden=true;}});const initial=(name||email||'M').trim().charAt(0).toUpperCase();document.querySelectorAll('[data-avatar-initials]').forEach(el=>{el.textContent=initial;el.hidden=!!url;});document.querySelectorAll('[data-profile-name]').forEach(el=>el.textContent=name||'Пользователь');document.querySelectorAll('[data-profile-email]').forEach(el=>el.textContent=email||'');};
+  const table=(hostId,headers,rows,emptyTitle,emptyText)=>{const host=$(hostId);if(!host)return;host.replaceChildren();if(!rows.length){host.className='cabinet-empty compact';const b=document.createElement('b');b.textContent=emptyTitle;const p=document.createElement('p');p.textContent=emptyText;host.append(b,p);return;}host.className='admin-table-wrap';const t=document.createElement('table'),thead=document.createElement('thead'),hr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th);});thead.append(hr);t.append(thead);const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(v=>{const td=document.createElement('td');td.textContent=v??'—';tr.append(td);});body.append(tr);});t.append(body);host.append(t);};
+  const date=v=>v?new Date(v).toLocaleDateString('ru-RU'):'—';
+  const loadData=async()=>{const [licenses,account,profile]=await Promise.all([api('/api/licenses'),api('/api/account'),api('/api/profile')]);const ls=licenses.licenses||[];setText('myLicenseCount',`${ls.length} лицензий`);table('myLicensesList',['Тариф','Компьютеры','Создана','Истекает','Статус'],ls.map(x=>[x.plan,x.devices==null?'Без ограничений':x.devices,date(x.createdAt),x.expiresAt?date(x.expiresAt):'Бессрочно',x.status==='active'?'Активна':'Отключена']),'Лицензий пока нет','Введи полученный ключ, чтобы активировать тариф.');const active=ls.find(x=>x.status==='active'&&(!x.expiresAt||Date.parse(x.expiresAt)>Date.now()));const sub=$('cabinetSubscription');if(sub){sub.querySelector('.cabinet-status-pill').textContent=active?'Активна':'Не активна';const strong=sub.querySelectorAll('.subscription-summary strong');if(strong[0])strong[0].textContent=active?.plan||'Нет активного тарифа';if(strong[1])strong[1].textContent=active?(active.expiresAt?date(active.expiresAt):'Бессрочно'):'—';}
+   const purchases=account.purchases||[],payments=account.payments||[],devices=account.devices||[];setText('purchaseCount',`${purchases.length} покупок`);table('purchasesList',['Тариф','Сумма','Дата','Статус'],purchases.map(x=>[x.plan,`${(x.amount_minor/100).toFixed(2)} ${x.currency}`,date(x.created_at),x.status]),'Покупок пока нет','История появится после подтверждённой оплаты.');setText('paymentCount',`${payments.length} транзакций`);table('paymentsList',['Сумма','Дата','Способ','Статус'],payments.map(x=>[`${(x.amount_minor/100).toFixed(2)} ${x.currency}`,date(x.created_at),x.provider||'—',x.status]),'Платежей пока нет','Здесь будут подтверждённые транзакции.');setText('deviceCount',`${devices.length} устройств`);setText('deviceUsed',String(devices.length));const limit=active?.devices;setText('deviceAvailable',limit==null?(active?'Без ограничений':'Нет активной лицензии'):String(Math.max(0,limit-devices.length)));table('devicesList',['Устройство','Добавлено','Последняя активность'],devices.map(x=>[x.device_name||'Компьютер',date(x.created_at),date(x.last_seen_at)]),'Устройства ещё не привязаны','Привязка появится после подключения проверки лицензии в приложении лаунчера.');
+   $('displayName').value=profile.display_name||'';updateAvatars(profile.avatar_url,profile.display_name,profile.email);};
+  $('activateLicenseForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const data=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'activate',key:$('activationKey').value.trim()})});if(!data.valid){const map={not_found:'Ключ не найден.',account_mismatch:'Ключ уже привязан к другому аккаунту.',revoked:'Ключ отозван.',expired:'Срок действия ключа истёк.'};throw new Error(map[data.reason]||'Активация не выполнена.');}$('activationKey').value='';showMessage('activationMessage',`Ключ успешно активирован: ${data.plan}.`);await loadData();}catch(err){showMessage('activationMessage',err.message,true);}finally{btn.disabled=false;}});
+  $('profileForm')?.addEventListener('submit',async e=>{e.preventDefault();try{const name=$('displayName').value.trim();const {error}=await client.from('profiles').upsert({id:(await client.auth.getUser()).data.user.id,display_name:name},{onConflict:'id'});if(error)throw error;showMessage('profileMessage','Профиль сохранён.');await loadData();}catch(err){showMessage('profileMessage',err.message,true);}});
+  $('avatarFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){showMessage('profileMessage','Файл больше 2 МБ.',true);return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)){showMessage('profileMessage','Поддерживаются PNG, JPG и WebP.',true);return;}try{const {data:{user}}=await client.auth.getUser();const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`${user.id}/avatar.${ext}`;const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(uploadError)throw uploadError;const {data}=client.storage.from('avatars').getPublicUrl(path);const {error:updateError}=await client.from('profiles').upsert({id:user.id,avatar_url:data.publicUrl},{onConflict:'id'});if(updateError)throw updateError;showMessage('profileMessage','Аватар обновлён.');await loadData();}catch(err){showMessage('profileMessage',err.message,true);}});
+  const render=async session=>{if(!session){$('authLoading').hidden=true;$('authSignedOut').hidden=false;$('authSignedIn').hidden=true;return;}const {data:{user},error}=await client.auth.getUser();if(error)throw error;$('authLoading').hidden=true;$('authSignedOut').hidden=true;$('authSignedIn').hidden=false;setText('userName',user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Пользователь');setText('userEmail',user.email||'');try{const r=await api('/api/admin/check');$('adminNavButton').hidden=!r.isOwner;}catch{$('adminNavButton').hidden=true;}try{await loadData();}catch(err){showMessage('authError',err.message,true);}};
+  const {data:{session}}=await client.auth.getSession();await render(session);client.auth.onAuthStateChange((_event,next)=>queueMicrotask(()=>render(next).catch(err=>showMessage('authError',err.message,true))));
+  $('signOut')?.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});$('drawerSignOut')?.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
+ }catch(err){$('authLoading').hidden=true;showMessage('authError',err.message||'Не удалось подключить Supabase.',true);}
+});
