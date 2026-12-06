@@ -83,8 +83,7 @@
 .download-modal-backdrop[hidden]{display:none}
 .download-modal{position:relative;width:min(460px,100%);padding:38px 30px 34px;text-align:center;border:1px solid #9182ff77;border-radius:20px;background:linear-gradient(145deg,#1b1b35f5,#0d1324f5);box-shadow:0 25px 100px #000b;animation:downloadModalIn .28s ease-out}
 .download-modal-close{position:absolute;right:15px;top:10px;border:0;background:none;color:#d9d8f4;font-size:28px;cursor:pointer}
-.download-modal-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 20px;border:1px solid #9b8cff66;border-radius:22px;background:linear-gradient(145deg,#777aff35,#a06bff20);font-size:38px;font-weight:900;color:#eeeaff;box-shadow:0 0 40px #8877ff25}
-.download-modal-icon span{color:#a99aff}.download-modal h2{margin:12px 0 15px;font-size:clamp(25px,6vw,34px);letter-spacing:-1.2px}
+.download-modal-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 20px;border:1px solid #9b8cff66;border-radius:22px;background:linear-gradient(145deg,#777aff35,#a06bff20);font-size:38px;font-weight:900;letter-spacing:-4px;color:#eeeaff;box-shadow:0 0 40px #8877ff25}.download-modal-icon span{margin-left:2px;color:#a99aff;font-size:13px;letter-spacing:-1px}.download-modal h2{margin:12px 0 15px;font-size:clamp(25px,6vw,34px);letter-spacing:-1.2px}
 .download-coming-soon{display:inline-block;padding:7px 14px;border:1px solid #9b8cff66;border-radius:30px;background:#887bff20;color:#c5bbff;font-size:9px;font-weight:800;letter-spacing:2px}
 .download-modal p{max-width:350px;margin:18px auto 0;color:#aeb1cb;font-size:12px;line-height:1.9}
 @keyframes downloadModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
