@@ -8,20 +8,38 @@ if (canvas && !canvas.dataset.snowInitialized) {
   let lastFrame = 0;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  let snowWidth = 0;
+  let snowHeight = 0;
   function resizeSnow() {
+    const width = Math.max(document.documentElement.clientWidth, window.innerWidth);
+    const height = Math.max(document.documentElement.clientHeight, window.innerHeight);
+    if (width === snowWidth && height === snowHeight) return;
+    const oldWidth = snowWidth || width;
+    const oldHeight = snowHeight || height;
+    snowWidth = width;
+    snowHeight = height;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(40, Math.max(22, Math.floor(window.innerWidth / 24)));
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 0.9 + 1.1,
-      speed: Math.random() * 0.3 + 0.35,
-      drift: (Math.random() - 0.5) * 0.12,
-      alpha: Math.random() * 0.35 + 0.45
-    }));
+    const count = 24;
+    if (!flakes.length) {
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 0.7 + 1,
+        speed: Math.random() * 0.22 + 0.22,
+        drift: (Math.random() - 0.5) * 0.05,
+        alpha: Math.random() * 0.22 + 0.28
+      }));
+    } else {
+      flakes.forEach(f => {
+        f.x = Math.min(width, f.x * width / oldWidth);
+        f.y = Math.min(height, f.y * height / oldHeight);
+      });
+    }
   }
 
   function drawSnow(timestamp) {
@@ -39,12 +57,12 @@ if (canvas && !canvas.dataset.snowInitialized) {
       ctx.fill();
       f.y += f.speed * delta;
       f.x += f.drift * delta;
-      if (f.y > window.innerHeight + 5) {
+      if (f.y > snowHeight + 5) {
         f.y = -5;
-        f.x = Math.random() * window.innerWidth;
+        f.x = Math.random() * snowWidth;
       }
-      if (f.x < -5) f.x = window.innerWidth + 5;
-      if (f.x > window.innerWidth + 5) f.x = -5;
+      if (f.x < -5) f.x = snowWidth + 5;
+      if (f.x > snowWidth + 5) f.x = -5;
     }
     frameId = requestAnimationFrame(drawSnow);
   }
@@ -128,7 +146,7 @@ window.addEventListener('load',async()=>{
    $('displayName').value=profile.display_name||'';updateAvatars(profile.avatar_url,profile.display_name,profile.email);updateBanner(profile.banner_url);};
   $('activateLicenseForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const data=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'activate',key:$('activationKey').value.trim()})});if(!data.valid){const map={not_found:'Ключ не найден.',account_mismatch:'Ключ уже привязан к другому аккаунту.',revoked:'Ключ отозван.',expired:'Срок действия ключа истёк.'};throw new Error(map[data.reason]||'Активация не выполнена.');}$('activationKey').value='';showMessage('activationMessage',`Ключ успешно активирован: ${data.plan}.`);await loadData();}catch(err){showMessage('activationMessage',err.message,true);}finally{btn.disabled=false;}});
   $('profileForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter; if(btn)btn.disabled=true;try{const name=$('displayName').value.trim();const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;if(!user)throw new Error('Сначала войди в аккаунт.');const avatarUrl=document.querySelector('[data-profile-avatar]')?.getAttribute('src')||user.user_metadata?.avatar_url||'';const {error}=await client.from('profiles').upsert({id:user.id,display_name:name,avatar_url:avatarUrl.split('?')[0]||null},{onConflict:'id'});if(error)throw error;const {error:metaError}=await client.auth.updateUser({data:{display_name:name,avatar_url:avatarUrl.split('?')[0]||null}});if(metaError)throw metaError;updateAvatars(avatarUrl,name,user.email);setText('userName',name||user.email||'Пользователь');showMessage('profileMessage','Профиль сохранён.');}catch(err){showMessage('profileMessage',err.message||'Не удалось сохранить профиль.',true);}finally{if(btn)btn.disabled=false;}});
-   $('bannerFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>20*1024*1024){showMessage('profileMessage','Баннер больше 20 МБ.',true);e.target.value='';return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)){showMessage('profileMessage','Поддерживаются PNG, JPG и WebP.',true);e.target.value='';return;}const input=e.target;const label=document.querySelector('.banner-upload-label');if(label){label.textContent='Загружаем…';label.style.pointerEvents='none';}try{const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;if(!user)throw new Error('Сначала войди в аккаунт.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=user.id+'/banner.'+ext;const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(uploadError)throw new Error('Загрузка баннера: '+uploadError.message);const {data}=client.storage.from('avatars').getPublicUrl(path);const bannerUrl=data.publicUrl+(data.publicUrl.includes('?')?'&':'?')+'v='+Date.now();const {error:updateError}=await client.auth.updateUser({data:{banner_url:bannerUrl}});if(updateError)throw new Error('Сохранение баннера: '+updateError.message);updateBanner(bannerUrl);showMessage('profileMessage','Баннер профиля обновлён.');}catch(err){showMessage('profileMessage',err.message||'Не удалось загрузить баннер.',true);}finally{input.value='';if(label){label.textContent='✦ Изменить баннер';label.style.pointerEvents='';}}});
+   $('bannerFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>20*1024*1024){showMessage('profileMessage','Баннер больше 20 МБ.',true);e.target.value='';return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)){showMessage('profileMessage','Поддерживаются PNG, JPG и WebP.',true);e.target.value='';return;}const input=e.target;const label=document.querySelector('.banner-upload-label');if(label){label.textContent='Загружаем…';label.style.pointerEvents='none';}try{const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;if(!user)throw new Error('Сначала войди в аккаунт.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=user.id+'/banner-'+Date.now()+'.'+ext;const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(uploadError)throw new Error('Загрузка баннера: '+uploadError.message);const {data}=client.storage.from('avatars').getPublicUrl(path);const bannerUrl=data.publicUrl;const {data:updated,error:updateError}=await client.auth.updateUser({data:{banner_url:bannerUrl}});if(updateError)throw new Error('Сохранение баннера: '+updateError.message);if(!updated?.user?.user_metadata?.banner_url)throw new Error('Supabase не подтвердил сохранение ссылки на баннер.');updateBanner(bannerUrl);showMessage('profileMessage','Баннер профиля обновлён.');}catch(err){showMessage('profileMessage',err.message||'Не удалось загрузить баннер.',true);}finally{input.value='';if(label){label.textContent='✦ Изменить баннер';label.style.pointerEvents='';}}});
 $('avatarFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>20*1024*1024){showMessage('profileMessage','Файл больше 20 МБ.',true);e.target.value='';return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)){showMessage('profileMessage','Поддерживаются PNG, JPG и WebP.',true);e.target.value='';return;}try{const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw new Error('Авторизация: '+authError.message);if(!user)throw new Error('Сначала войди в аккаунт.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`${user.id}/avatar.${ext}`;const {error:uploadError}=await client.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(uploadError)throw new Error('Загрузка файла: '+uploadError.message);const {data}=client.storage.from('avatars').getPublicUrl(path);const avatarUrl=data.publicUrl+(data.publicUrl.includes('?')?'&':'?')+'v='+Date.now();const {error:updateError}=await client.from('profiles').upsert({id:user.id,avatar_url:data.publicUrl},{onConflict:'id'});if(updateError)throw new Error('Сохранение профиля: '+updateError.message);const name=$('displayName')?.value?.trim()||user.user_metadata?.display_name||user.user_metadata?.full_name||user.email||'Пользователь';const {error:metaError}=await client.auth.updateUser({data:{display_name:name,avatar_url:data.publicUrl}});if(metaError)throw new Error('Сохранение данных аккаунта: '+metaError.message);updateAvatars(avatarUrl,name,user.email);showMessage('profileMessage','Аватар обновлён.');}catch(err){showMessage('profileMessage',err.message||'Не удалось загрузить аватар.',true);}finally{e.target.value='';}});
   const render=async session=>{if(!session){$('authLoading').hidden=true;$('authSignedOut').hidden=false;$('authSignedIn').hidden=true;return;}const {data:{user},error}=await client.auth.getUser();if(error)throw error;$('authLoading').hidden=true;$('authSignedOut').hidden=true;$('authSignedIn').hidden=false;const savedName=user.user_metadata?.display_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Пользователь';setText('userName',savedName);setText('userEmail',user.email||'');updateAvatars(user.user_metadata?.avatar_url||'',savedName,user.email);updateBanner(user.user_metadata?.banner_url||'');if($('displayName')&&user.user_metadata?.display_name)$('displayName').value=user.user_metadata.display_name;try{const r=await api('/api/admin/check');$('adminNavButton').hidden=!r.isOwner;}catch{$('adminNavButton').hidden=true;}try{await loadData();}catch(err){showMessage('authError',err.message,true);}};
   const {data:{session}}=await client.auth.getSession();await render(session);client.auth.onAuthStateChange((_event,next)=>queueMicrotask(()=>render(next).catch(err=>showMessage('authError',err.message,true))));
