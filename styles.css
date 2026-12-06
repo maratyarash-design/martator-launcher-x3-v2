@@ -15,7 +15,7 @@
 .profile-heading{display:flex;align-items:center;gap:9px;color:#8fdbff;font-size:9px;font-weight:800;letter-spacing:2px;margin:6px 0 15px}
 .profile-dot{width:7px;height:7px;border-radius:50%;background:#63e4ad;box-shadow:0 0 13px #63e4ad}
 .account-user-line{position:relative;isolation:isolate;overflow:hidden;min-height:145px;display:flex;align-items:center;gap:20px;padding:28px;border:1px solid #8794ff45;border-radius:16px;background:linear-gradient(110deg,#202a50 0%,#29234d 48%,#142b43 100%)}
-.account-user-line:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 80% 10%,#8d7aff55,transparent 34%),radial-gradient(circle at 20% 100%,#5bd6ff24,transparent 45%)}
+.profile-cover{position:absolute;inset:0;z-index:-2;background:linear-gradient(110deg,#202a50 0%,#29234d 48%,#142b43 100%) center/cover no-repeat;opacity:.95}.banner-upload-label{position:absolute;z-index:2;right:14px;top:14px;padding:9px 12px;font-size:9px;backdrop-filter:blur(12px);cursor:pointer}.account-user-line:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 80% 10%,#8d7aff55,transparent 34%),radial-gradient(circle at 20% 100%,#5bd6ff24,transparent 45%)}
 .account-user-line:after{content:"MARTATOR X3";position:absolute;right:26px;bottom:18px;color:#ffffff0b;font-size:clamp(28px,5vw,62px);font-weight:900;letter-spacing:-3px;pointer-events:none}
 .account-avatar,.account-avatar-fallback{width:86px;height:86px;flex:0 0 86px;border-radius:24px;object-fit:cover;border:2px solid #b5a9ff;box-shadow:0 0 0 6px #ffffff0b,0 10px 35px #0007}
 .account-avatar-fallback{display:grid;place-items:center;background:linear-gradient(140deg,#7892ff,#a46cff);font-size:32px;font-weight:900}
@@ -69,3 +69,5 @@
 
 /* Respect hidden state for avatar placeholders; otherwise their display:grid/flex rules reveal the factory avatar beside the uploaded photo. */
 .account-avatar-fallback[hidden],.drawer-avatar-fallback[hidden],.avatar-editor [data-avatar-initials][hidden],.mini-avatar[hidden]{display:none!important}
+
+@media(max-width:600px){.banner-upload-label{right:9px;top:9px;padding:8px;font-size:8px}.account-user-line{padding-top:54px}}
