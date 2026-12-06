@@ -66,3 +66,6 @@
  .profile-form .button{width:100%}
  .account-user-line:after{font-size:28px;right:12px}
 }
+
+/* Respect hidden state for avatar placeholders; otherwise their display:grid/flex rules reveal the factory avatar beside the uploaded photo. */
+.account-avatar-fallback[hidden],.drawer-avatar-fallback[hidden],.avatar-editor [data-avatar-initials][hidden],.mini-avatar[hidden]{display:none!important}
