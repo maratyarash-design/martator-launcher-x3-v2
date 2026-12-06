@@ -1,37 +1,70 @@
-// Animated snowfall
+// Lightweight snowfall: one animation loop, capped particles and frame-rate independent movement.
 const canvas = document.getElementById("snow");
-const ctx = canvas.getContext("2d");
-let flakes = [];
-function resizeSnow() {
-  canvas.width = window.innerWidth * devicePixelRatio;
-  canvas.height = window.innerHeight * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  flakes = Array.from({length: Math.min(115, Math.floor(window.innerWidth / 7))}, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: Math.random() * 1.8 + .4,
-    speed: Math.random() * .8 + .25,
-    drift: (Math.random() - .5) * .35,
-    alpha: Math.random() * .55 + .2
-  }));
-}
-function drawSnow() {
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  for (const f of flakes) {
-    ctx.beginPath();
-    ctx.fillStyle = `rgba(220,237,255,${f.alpha})`;
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fill();
-    f.y += f.speed;
-    f.x += f.drift + Math.sin(f.y / 75) * .18;
-    if (f.y > window.innerHeight + 5) { f.y = -5; f.x = Math.random() * window.innerWidth; }
-    if (f.x < -5) f.x = window.innerWidth + 5;
-    if (f.x > window.innerWidth + 5) f.x = -5;
+if (canvas && !canvas.dataset.snowInitialized) {
+  canvas.dataset.snowInitialized = "true";
+  const ctx = canvas.getContext("2d", { alpha: true });
+  let flakes = [];
+  let frameId = 0;
+  let lastFrame = 0;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resizeSnow() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(42, Math.max(18, Math.floor(window.innerWidth / 18)));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.25 + 0.35,
+      speed: Math.random() * 0.32 + 0.18,
+      drift: (Math.random() - 0.5) * 0.18,
+      alpha: Math.random() * 0.28 + 0.12
+    }));
   }
-  requestAnimationFrame(drawSnow);
+
+  function drawSnow(timestamp) {
+    if (document.hidden || reduceMotion) {
+      frameId = 0;
+      return;
+    }
+    const delta = lastFrame ? Math.min((timestamp - lastFrame) / 16.67, 2) : 1;
+    lastFrame = timestamp;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(220,237,255,${f.alpha})`;
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      f.y += f.speed * delta;
+      f.x += f.drift * delta;
+      if (f.y > window.innerHeight + 5) {
+        f.y = -5;
+        f.x = Math.random() * window.innerWidth;
+      }
+      if (f.x < -5) f.x = window.innerWidth + 5;
+      if (f.x > window.innerWidth + 5) f.x = -5;
+    }
+    frameId = requestAnimationFrame(drawSnow);
+  }
+
+  function startSnow() {
+    if (!reduceMotion && !document.hidden && !frameId) {
+      lastFrame = 0;
+      frameId = requestAnimationFrame(drawSnow);
+    }
+  }
+  function stopSnow() {
+    if (frameId) cancelAnimationFrame(frameId);
+    frameId = 0;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener("resize", resizeSnow, { passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? stopSnow() : startSnow());
+  resizeSnow();
+  startSnow();
 }
-window.addEventListener("resize", resizeSnow);
-resizeSnow(); drawSnow();
 
 // Navigation and plan selection
 const nav = document.querySelector("nav");
