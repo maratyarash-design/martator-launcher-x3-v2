@@ -153,3 +153,13 @@ $('avatarFile')?.addEventListener('change',async e=>{const file=e.target.files?.
   $('signOut')?.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});$('drawerSignOut')?.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
  }catch(err){$('authLoading').hidden=true;showMessage('authError',err.message||'Не удалось подключить Supabase.',true);}
 });
+
+
+// Download launcher modal (placeholder until the first public build is ready)
+const downloadModal=document.getElementById('downloadModal');
+const openDownloadModal=()=>{if(downloadModal)downloadModal.hidden=false;};
+const closeDownloadModal=()=>{if(downloadModal)downloadModal.hidden=true;};
+document.querySelectorAll('[data-download-open]').forEach(button=>button.addEventListener('click',()=>{closeDrawer();openDownloadModal();}));
+document.querySelectorAll('[data-download-close]').forEach(button=>button.addEventListener('click',closeDownloadModal));
+downloadModal?.addEventListener('click',event=>{if(event.target===downloadModal)closeDownloadModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDownloadModal();});
