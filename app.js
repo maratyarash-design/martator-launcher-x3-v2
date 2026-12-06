@@ -168,11 +168,18 @@ $('avatarFile')?.addEventListener('change',async e=>{const file=e.target.files?.
   const render=async session=>{if(!session){$('authLoading').hidden=true;$('authSignedOut').hidden=false;$('authSignedIn').hidden=true;return;}const {data:{user},error}=await client.auth.getUser();if(error)throw error;$('authLoading').hidden=true;$('authSignedOut').hidden=true;$('authSignedIn').hidden=false;const savedName=user.user_metadata?.display_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Пользователь';setText('userName',savedName);setText('userEmail',user.email||'');updateAvatars(user.user_metadata?.avatar_url||'',savedName,user.email);updateBanner(user.user_metadata?.banner_url||'');if($('displayName')&&user.user_metadata?.display_name)$('displayName').value=user.user_metadata.display_name;try{const r=await api('/api/admin/check');const adminDrawer=$('adminDrawerLink');if(adminDrawer)adminDrawer.hidden=true;const adminMenu=$('adminMenuLink');if(adminMenu)adminMenu.hidden=!r.isOwner;}catch{const adminDrawer=$('adminDrawerLink');if(adminDrawer)adminDrawer.hidden=true;const adminMenu=$('adminMenuLink');if(adminMenu)adminMenu.hidden=true;}if(new URLSearchParams(location.search).get('claim')==='free'){
     try{
       const result=await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'claim_free'})});
-      if(result.licenseKey){const keyField=$('activationKey');if(keyField)keyField.value=result.licenseKey;showMessage('authError','Тариф FREE подключён! Твой бесплатный ключ: '+result.licenseKey);}
-      else showMessage('authError','Тариф FREE уже подключён к аккаунту. Если ключ не сохранился, напиши в поддержку для восстановления.');
-      history.replaceState({},'',location.pathname+location.hash);
+      history.replaceState({},'',location.pathname+'#cabinetKeys');
+      selectCabinetTab('keys');
+      if(result.licenseKey){
+        const keyField=$('activationKey');if(keyField)keyField.value=result.licenseKey;
+        showMessage('authError','Тариф FREE подключён! Твой бесплатный ключ: '+result.licenseKey);
+      }else{
+        showMessage('authError','FREE уже подключён, но сервер не вернул сам ключ. Обнови список ключей.');
+      }
       await loadData();
-    }catch(err){showMessage('authError',err.message||'Не удалось подключить FREE.',true);}
+      selectCabinetTab('keys');
+      $('cabinetKeys')?.scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(err){selectCabinetTab('keys');showMessage('authError',err.message||'Не удалось подключить FREE.',true);}
   }
   try{await loadData();}catch(err){showMessage('authError',err.message,true);}
   const paymentLabel=new URLSearchParams(location.search).get('payment');
