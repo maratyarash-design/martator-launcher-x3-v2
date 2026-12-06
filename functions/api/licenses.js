@@ -46,7 +46,25 @@ export async function onRequestPost(context) {
   if (input.action === "claim_free") {
     try {
       const existing = await dbRequest(context.env, "martator_licenses?select=id,plan,status,license_key&user_id=eq." + auth.user.id + "&plan=eq.FREE&status=eq.active&limit=1");
-      if (existing?.[0]) return json({ valid: true, plan: "FREE", alreadyOwned: true, licenseKey: existing[0].license_key || null });
+      if (existing?.[0]) {
+        if (existing[0].license_key) {
+          return json({ valid: true, plan: "FREE", alreadyOwned: true, licenseKey: existing[0].license_key });
+        }
+        // Older FREE licenses were stored as hashes only. Rotate the key once
+        // so the owner can see and use a recoverable key without duplicating the license.
+        const replacementKey = "MARTATOR-FREE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+        const replacementHash = await sha256(replacementKey);
+        const updated = await dbRequest(context.env,
+          "martator_licenses?id=eq." + existing[0].id + "&user_id=eq." + auth.user.id + "&plan=eq.FREE&status=eq.active",
+          {
+            method: "PATCH",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ key_hash: replacementHash, license_key: replacementKey })
+          }
+        );
+        if (!updated?.length) throw new Error("Не удалось обновить бесплатный ключ.");
+        return json({ valid: true, plan: "FREE", alreadyOwned: true, licenseKey: replacementKey });
+      }
       const licenseKey = "MARTATOR-FREE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
       const keyHash = await sha256(licenseKey);
       const created = await dbRequest(context.env, "martator_licenses", {
