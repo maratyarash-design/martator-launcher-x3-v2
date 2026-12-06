@@ -33,7 +33,7 @@ A. Supabase
 
 B. Cloudflare Pages
 1. Create a Pages project and connect this folder/repository, or upload the project using a supported Pages deployment workflow. Build command: leave empty. Build output directory: /.
-2. Add these environment variables/secrets to Pages (Production and Preview if both are used): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (encrypted secret), OWNER_USER_ID. Set OWNER_USER_ID to the exact Supabase Auth UUID of the owner: e808492b-8b93-42c2-b9d6-6d4753f8510d.
+2. Add these environment variables/secrets to Pages (Production and Preview if both are used): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (encrypted secret), OWNER_USER_ID. Set OWNER_USER_ID to the exact Supabase Auth UUID of the owner (keep this value in Cloudflare settings, not in public source files).
 3. Set SUPABASE_SERVICE_ROLE_KEY as an encrypted secret, never a public variable.
 4. Deploy. Pages Functions under /functions/api become /api routes.
 5. Test signup/login, then issue a test key from /admin.html and activate it from /account.html. Confirm the license is bound to the correct Supabase auth user.
