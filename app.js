@@ -9,18 +9,18 @@ if (canvas && !canvas.dataset.snowInitialized) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resizeSnow() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.round(window.innerWidth * dpr);
     canvas.height = Math.round(window.innerHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(42, Math.max(18, Math.floor(window.innerWidth / 18)));
+    const count = Math.min(40, Math.max(22, Math.floor(window.innerWidth / 24)));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: Math.random() * 1.25 + 0.35,
-      speed: Math.random() * 0.32 + 0.18,
-      drift: (Math.random() - 0.5) * 0.18,
-      alpha: Math.random() * 0.28 + 0.12
+      r: Math.random() * 0.9 + 1.1,
+      speed: Math.random() * 0.3 + 0.35,
+      drift: (Math.random() - 0.5) * 0.12,
+      alpha: Math.random() * 0.35 + 0.45
     }));
   }
 
