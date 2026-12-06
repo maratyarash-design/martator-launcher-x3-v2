@@ -54,13 +54,13 @@ export async function onRequestPost(context) {
     if (params.get("test_notification") === "true" || !params.get("operation_id") || !params.get("label")) {
       return new Response("OK", { status: 200 });
     }
-    if (params.get("notification_type") !== "p2p-incoming" || params.get("currency") !== "643" || params.get("unaccepted") === "true") {
+    if (!["p2p-incoming", "card-incoming"].includes(params.get("notification_type")) || params.get("currency") !== "643" || params.get("unaccepted") === "true") {
       return json({ error: "Payment type, currency or acceptance state is invalid." }, 400);
     }
 
     const orderLabel = params.get("label");
-    const charged = Number(params.get("withdraw_amount"));
-    if (!Number.isFinite(charged) || charged <= 0) return json({ error: "Invalid charged amount." }, 400);
+    const credited = Number(params.get("amount"));
+    if (!Number.isFinite(credited) || credited <= 0) return json({ error: "Invalid credited amount." }, 400);
 
     const orders = await dbRequest(env,
       "martator_payment_orders?select=id,user_id,plan,amount_rub,status&label=eq." + encodeURIComponent(orderLabel) + "&limit=1"
@@ -75,7 +75,7 @@ export async function onRequestPost(context) {
       body: JSON.stringify({
         p_label: orderLabel,
         p_operation_id: params.get("operation_id"),
-        p_amount: charged.toFixed(2),
+        p_amount: credited.toFixed(2),
         p_currency: "643",
         p_key_hash: keyHash,
         p_key_plaintext: key
