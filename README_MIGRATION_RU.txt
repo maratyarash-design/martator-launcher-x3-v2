@@ -26,17 +26,17 @@ IMPORTANT LIMITATIONS
 DEPLOYMENT
 A. Supabase
 1. Create a Supabase project.
-2. Open SQL Editor and run supabase/schema.sql.
+2. For the license/admin module, open SQL Editor and run the root-level file supabase-admin-licenses.sql once. It creates the private martator_licenses table.
 3. In Project Settings / API, copy Project URL and anon/publishable key into config.js. NEVER use service_role in config.js.
 4. Enable Email auth. For Google/Microsoft, configure OAuth providers and callback URLs in Supabase Auth.
 5. Register your owner account. In Authentication / Users copy its UUID.
 
 B. Cloudflare Pages
 1. Create a Pages project and connect this folder/repository, or upload the project using a supported Pages deployment workflow. Build command: leave empty. Build output directory: /.
-2. Add these environment variables/secrets to Pages (Production and Preview if both are used): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (encrypted secret), OWNER_USER_ID. Set OWNER_USER_ID to the exact Supabase Auth UUID of the owner (keep this value in Cloudflare settings, not in public source files).
+2. Add these environment variables/secrets to Pages (Production and Preview if used): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (encrypted secret), OWNER_USER_ID. Set OWNER_USER_ID to the exact UUID of the owner's Supabase Auth account; keep it in Cloudflare settings, not public source files.
 3. Set SUPABASE_SERVICE_ROLE_KEY as an encrypted secret, never a public variable.
-4. Deploy. Pages Functions under /functions/api become /api routes.
-5. Test signup/login, then issue a test key from /admin.html and activate it from /account.html. Confirm the license is bound to the correct Supabase auth user.
+4. Run supabase-admin-licenses.sql in Supabase SQL Editor. Do not grant anon/authenticated access to martator_licenses; only the service role should access it.
+5. Deploy. Pages Functions under /functions/api become /api routes. Test /api/admin/check while signed in as the owner; it should return isOwner=true.
 
 C. Owner admin
 - OWNER_USER_ID must be the UUID of the owner's Supabase Auth account.
