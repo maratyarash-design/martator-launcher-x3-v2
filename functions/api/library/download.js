@@ -36,8 +36,9 @@ export async function onRequestGet({ request }) {
     }
 
     const safeName = requestedName
-      .replace(/[\\r\\n"]/g, "_")
-      .replace(/[/\\\\]/g, "_")
+      .replace(/[\u0000-\u001f"]/g, "_")
+      .replaceAll("/", "_")
+      .replaceAll("\\", "_")
       .slice(0, 180) || "modrinth-file";
     const encodedName = encodeURIComponent(safeName);
 
