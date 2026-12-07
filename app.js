@@ -275,5 +275,46 @@ async function loadModrinthVersions(project,host){
  }catch(error){host.textContent=error.message||'Ошибка загрузки версий.';}
 }
 libraryEl('librarySearchForm')?.addEventListener('submit',event=>{event.preventDefault();libraryPage=0;loadModrinthProjects();});
+
+/* Live search suggestions from Modrinth while the user types. */
+(()=>{
+ const input=libraryEl('librarySearch');if(!input||input.dataset.autocompleteReady)return;input.dataset.autocompleteReady='1';
+ const wrap=document.createElement('div');wrap.className='library-search-wrap';input.parentNode.insertBefore(wrap,input);wrap.append(input);
+ const list=document.createElement('div');list.className='library-suggestions';list.hidden=true;list.setAttribute('role','listbox');wrap.append(list);
+ let timer=null,controller=null,items=[],active=-1;
+ const close=()=>{list.hidden=true;active=-1;};
+ const choose=item=>{input.value=item.title||item.name||'';close();libraryPage=0;loadModrinthProjects();input.focus();};
+ const render=hits=>{items=hits||[];list.replaceChildren();active=-1;if(!items.length){close();return;}
+  items.slice(0,7).forEach((item,index)=>{const option=document.createElement('button');option.type='button';option.className='library-suggestion';option.setAttribute('role','option');
+   const title=document.createElement('strong');title.textContent=item.title||item.name||'Без названия';
+   const desc=document.createElement('span');desc.textContent=(item.description||'Проект Modrinth').slice(0,105);
+   option.append(title,desc);option.addEventListener('mousedown',event=>event.preventDefault());option.addEventListener('click',()=>choose(item));list.append(option);
+  });list.hidden=false;
+ };
+ input.addEventListener('input',()=>{
+  clearTimeout(timer);if(controller)controller.abort();const query=input.value.trim();
+  if(query.length<2){close();return;}
+  timer=setTimeout(async()=>{
+   controller=new AbortController();
+   try{const facets=JSON.stringify([['project_type:'+libraryKind]]);
+    const params=new URLSearchParams({query,facets,index:'relevance',limit:'7'});
+    const response=await fetch('https://api.modrinth.com/v2/search?'+params.toString(),{headers:{'Accept':'application/json'},signal:controller.signal});
+    if(!response.ok)throw new Error('suggestions');const data=await response.json();
+    if(input.value.trim()===query)render(data.hits||[]);
+   }catch(error){if(error.name!=='AbortError')close();}
+  },260);
+ });
+ input.addEventListener('keydown',event=>{
+  if(list.hidden||!items.length)return;
+  if(event.key==='ArrowDown'){event.preventDefault();active=Math.min(active+1,Math.min(items.length,7)-1);}
+  else if(event.key==='ArrowUp'){event.preventDefault();active=Math.max(active-1,0);}
+  else if(event.key==='Escape'){close();return;}
+  else if(event.key==='Enter'&&active>=0){event.preventDefault();choose(items[active]);return;}
+  else return;
+  [...list.children].forEach((node,index)=>node.classList.toggle('active',index===active));
+ });
+ document.addEventListener('click',event=>{if(!wrap.contains(event.target))close();});
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=2&&list.childElementCount)list.hidden=false;});
+})();
 libraryEl('libraryPrev')?.addEventListener('click',()=>{if(libraryPage>0){libraryPage--;loadModrinthProjects();}});
 libraryEl('libraryNext')?.addEventListener('click',()=>{if((libraryPage+1)*20<libraryTotal){libraryPage++;loadModrinthProjects();}});
