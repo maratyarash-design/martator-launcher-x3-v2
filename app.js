@@ -221,8 +221,6 @@ document.querySelectorAll('[data-library-open]').forEach(control=>control.addEve
 document.querySelectorAll('[data-library-close]').forEach(control=>control.addEventListener('click',closeLibraryModal));
 libraryModal?.addEventListener('click',event=>{if(event.target===libraryModal)closeLibraryModal();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&libraryModal&&!libraryModal.hidden)closeLibraryModal();});
-let libraryLoaded=false,libraryKind='mod',libraryPage=0,libraryTotal=0,libraryQuery='',libraryLoader='',libraryGameVersion='',libraryBusy=false;
-const libraryEl=id=>document.getElementById(id);
 const libraryPresetsData=[
  {id:'pvp-competitive',name:'Competitive PvP',tag:'PVP / COMPETITIVE',description:'Контрастный HUD, минимальные эффекты и быстрый отклик для дуэлей.',settings:{profile:'competitive',graphics:{particles:'decreased',clouds:false,entityShadows:false,viewBobbing:false},hud:{cps:true,keystrokes:true,fps:true,ping:true,armor:true,potions:true,coordinates:true},visuals:{motionBlur:false,damageTint:true,crosshair:'compact'},performance:{fpsLimit:240,renderDistance:8,simulationDistance:5}} },
  {id:'fps-boost',name:'Maximum FPS',tag:'PERFORMANCE / FPS',description:'Лёгкая конфигурация с отключёнными необязательными визуальными эффектами.',settings:{profile:'fps-boost',graphics:{particles:'minimal',clouds:false,entityShadows:false,animations:'minimal'},hud:{fps:true,ping:true,coordinates:false},visuals:{motionBlur:false,shaders:false},performance:{fpsLimit: unlimitedFPS(),renderDistance:6,simulationDistance:4,vsync:false}} },
