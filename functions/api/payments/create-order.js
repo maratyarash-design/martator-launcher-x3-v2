@@ -1,8 +1,8 @@
 import { authenticate, dbRequest, json } from "../../_shared/admin.js";
 
 const PLANS = {
-  PRO: { amount: 500, durationDays: 30 },
-  LIFETIME: { amount: 1500, durationDays: null }
+  PRO: { amount: 320, durationDays: 150 },
+  LIFETIME: { amount: 950, durationDays: null }
 };
 
 export async function onRequestPost(context) {
