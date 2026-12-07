@@ -128,6 +128,7 @@
 .library-project-actions a,.library-version-row a{color:#b9adff;font-size:10px;text-decoration:none}
 .library-project-actions .button{padding:8px 11px;font-size:9px}
 .library-version-list{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff16}
+.library-version-list[hidden]{display:none!important}
 .library-version-row{display:grid;gap:7px;padding:10px;border-radius:8px;background:#0002;color:#bfc0d2;font-size:9px;overflow-wrap:anywhere}
 .library-version-row a{overflow-wrap:anywhere}
 .library-presets[hidden],.library-results[hidden],.library-toolbar[hidden]{display:none}
