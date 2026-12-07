@@ -260,7 +260,7 @@ async function loadModrinthProjects(){
 function makeLibraryIconFallback(){const fallback=document.createElement('div');fallback.className='library-project-icon library-project-icon-fallback';fallback.textContent='✦';fallback.setAttribute('aria-hidden','true');return fallback;}
 function createModrinthCard(project){
  const card=document.createElement('article');card.className='library-project-card';const top=document.createElement('div');top.className='library-project-top';
- if(project.icon_url){const img=document.createElement('img');img.src=project.icon_url;img.alt='';img.loading='lazy';top.append(img);}
+ const icon=project.icon_url?document.createElement('img'):makeLibraryIconFallback();icon.className='library-project-icon';if(project.icon_url){icon.src=project.icon_url;icon.alt='Иконка '+(project.title||'мода');icon.loading='lazy';icon.onerror=()=>icon.replaceWith(makeLibraryIconFallback());}top.append(icon);
  const info=document.createElement('div');const title=document.createElement('h3');title.textContent=project.title||'Без названия';const author=document.createElement('small');author.textContent='Автор: '+(project.author||'неизвестен');info.append(title,author);top.append(info);
  const desc=document.createElement('p');desc.textContent=project.description||'Описание отсутствует';const meta=document.createElement('div');meta.className='library-project-meta';const downloads=document.createElement('span');downloads.textContent=(project.downloads||0).toLocaleString('ru-RU')+' загрузок';const versions=document.createElement('span');versions.textContent=(project.versions||[]).slice(0,4).join(', ')||'Версии не указаны';meta.append(downloads,versions);
  const actions=document.createElement('div');actions.className='library-project-actions';const page=document.createElement('a');page.href='https://modrinth.com/'+(libraryKind==='mod'?'mod/':'modpack/')+encodeURIComponent(project.slug||project.project_id);page.target='_blank';page.rel='noopener noreferrer';page.textContent='Страница проекта';const show=document.createElement('button');show.type='button';show.className='button secondary';show.textContent='Файлы и версии';const files=document.createElement('div');files.className='library-version-list';files.hidden=true;show.addEventListener('click',()=>{if(files.hidden){files.hidden=false;show.textContent='Скрыть версии';if(!files.dataset.loaded)loadModrinthVersions(project,files);}else{files.hidden=true;show.textContent='Файлы и версии';}});actions.append(page,show);card.append(top,desc,meta,actions,files);return card;
@@ -285,9 +285,10 @@ libraryEl('librarySearchForm')?.addEventListener('submit',event=>{event.preventD
  const choose=item=>{input.value=item.title||item.name||'';close();libraryPage=0;loadModrinthProjects();input.focus();};
  const render=hits=>{items=hits||[];list.replaceChildren();active=-1;if(!items.length){close();return;}
   items.slice(0,7).forEach((item,index)=>{const option=document.createElement('button');option.type='button';option.className='library-suggestion';option.setAttribute('role','option');
-   const title=document.createElement('strong');title.textContent=item.title||item.name||'Без названия';
-   const desc=document.createElement('span');desc.textContent=(item.description||'Проект Modrinth').slice(0,105);
-   option.append(title,desc);option.addEventListener('mousedown',event=>event.preventDefault());option.addEventListener('click',()=>choose(item));list.append(option);
+   const icon=item.icon_url?document.createElement('img'):makeLibraryIconFallback();icon.className='library-suggestion-icon';if(item.icon_url){icon.src=item.icon_url;icon.alt='';icon.loading='lazy';icon.onerror=()=>icon.replaceWith(makeLibraryIconFallback());}else{icon.classList.add('library-suggestion-icon-fallback');}
+   const textWrap=document.createElement('div');textWrap.className='library-suggestion-text';const title=document.createElement('strong');title.textContent=item.title||item.name||'Без названия';
+   const desc=document.createElement('span');desc.textContent=(item.description||'Проект Modrinth').slice(0,105);textWrap.append(title,desc);
+   option.append(icon,textWrap);option.addEventListener('mousedown',event=>event.preventDefault());option.addEventListener('click',()=>choose(item));list.append(option);
   });list.hidden=false;
  };
  input.addEventListener('input',()=>{
