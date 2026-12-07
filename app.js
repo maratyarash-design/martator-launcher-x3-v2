@@ -301,7 +301,7 @@ async function loadModrinthVersions(project,host){
   const getFile=()=>{const version=versions[Number(select.value)];const files=version?.files||[];return files.find(file=>file.primary)||files[0];};
   const updateDownload=()=>{const file=getFile();download.disabled=!file;status.textContent=file?'Файл: '+file.filename:'У этой версии нет доступного файла.';};
   select.addEventListener('change',updateDownload);
-  download.addEventListener('click',()=>{const file=getFile();if(!file?.url){status.textContent='Не удалось найти файл этой версии.';return;}const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';link.download=file.filename||'';document.body.append(link);link.click();link.remove();status.textContent='Открыта загрузка: '+(file.filename||'файл');});
+  download.addEventListener('click',()=>{const file=getFile();if(!file?.url){status.textContent='Не удалось найти файл этой версии.';return;}const localUrl='/api/library/download?url='+encodeURIComponent(file.url)+'&filename='+encodeURIComponent(file.filename||'modrinth-file');const link=document.createElement('a');link.href=localUrl;link.download=file.filename||'modrinth-file';link.rel='noopener';document.body.append(link);link.click();link.remove();status.textContent='Загрузка через MARTATOR: '+(file.filename||'файл');});
   picker.append(label,select,download,status);host.append(picker);updateDownload();
  }catch(error){host.textContent=error.message||'Ошибка загрузки версий.';}
 }
