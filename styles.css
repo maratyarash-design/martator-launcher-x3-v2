@@ -229,5 +229,4 @@
 /* High-contrast, unmistakable payment brand marks */
 .checkout-payment-icon.yoomoney{background:#ffdf4d;color:#29220b;display:grid;place-items:center}
 .checkout-payment-icon .yoomoney-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e94b35;color:#fff;font-family:Arial,sans-serif;font-size:25px;font-weight:900;line-height:1;letter-spacing:-2px;padding-right:2px}
-.checkout-payment-icon.bank-card{background:linear-gradient(145deg,#596bff,#9874ff);color:#fff}
-.checkout-payment-icon .bank-card-mark{display:block;width:34px;height:27px}
+.checkout-payment-icon.bank-card{background:linear-gradient(145deg,#596bff,#9874ff);color:#fff;font-family:Arial,sans-serif;font-size:27px;line-height:1;letter-spacing:0}
