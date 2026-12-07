@@ -257,6 +257,7 @@ async function loadModrinthProjects(){
  }catch(error){host.replaceChildren();const message=document.createElement('div');message.className='library-loading library-error';message.textContent=error.message||'Не удалось загрузить каталог.';const retry=document.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='Повторить';retry.addEventListener('click',loadModrinthProjects);host.append(message,retry);}
  finally{libraryBusy=false;}
 }
+function makeLibraryIconFallback(){const fallback=document.createElement('div');fallback.className='library-project-icon library-project-icon-fallback';fallback.textContent='✦';fallback.setAttribute('aria-hidden','true');return fallback;}
 function createModrinthCard(project){
  const card=document.createElement('article');card.className='library-project-card';const top=document.createElement('div');top.className='library-project-top';
  if(project.icon_url){const img=document.createElement('img');img.src=project.icon_url;img.alt='';img.loading='lazy';top.append(img);}
