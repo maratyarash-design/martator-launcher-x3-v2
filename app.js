@@ -138,8 +138,18 @@ window.addEventListener('load',async()=>{
   const hidden=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value);form.append(input);};
   hidden('receiver',p.receiver);hidden('quickpay-form',p['quickpay-form']);hidden('sum',p.sum);hidden('label',p.label);hidden('successURL',p.successURL);
   const note=document.createElement('p');note.textContent='Выбери способ оплаты в ЮMoney. После подтверждения перевода вернись в MARTATOR — ключ появится в личном кабинете.';form.append(note);
-  const choices=document.createElement('div');choices.className='checkout-payment-choices';
-  [['PC','Кошелёк ЮMoney'],['AC','Банковская карта']].forEach(([value,label],i)=>{const l=document.createElement('label');const r=document.createElement('input');r.type='radio';r.name='paymentType';r.value=value;r.checked=i===0;l.append(r,document.createTextNode(' '+label));choices.append(l);});form.append(choices);
+  const choices=document.createElement('div');choices.className='checkout-payment-choices';choices.setAttribute('aria-label','Выбор способа оплаты');
+  [['PC','ЮMoney','Оплата через кошелёк ЮMoney','yoomoney'],['AC','Банковская карта','Оплата картой Visa, Mastercard или МИР','bank-card']].forEach(([value,label,description,kind],i)=>{
+   const l=document.createElement('label');l.className='checkout-payment-option'+(i===0?' selected':'');
+   const r=document.createElement('input');r.type='radio';r.name='paymentType';r.value=value;r.checked=i===0;
+   r.addEventListener('change',()=>{choices.querySelectorAll('.checkout-payment-option').forEach(x=>x.classList.toggle('selected',x.contains(r)));});
+   const icon=document.createElement('span');icon.className='checkout-payment-icon '+kind;icon.setAttribute('aria-hidden','true');icon.textContent=kind==='yoomoney'?'Ю':'▰';
+   const copy=document.createElement('span');copy.className='checkout-payment-copy';
+   const title=document.createElement('strong');title.textContent=label;
+   const sub=document.createElement('small');sub.textContent=description;
+   const check=document.createElement('span');check.className='checkout-payment-check';check.setAttribute('aria-hidden','true');check.textContent='✓';
+   copy.append(title,sub);l.append(r,icon,copy,check);choices.append(l);
+  });form.append(choices);
   const submit=document.createElement('button');submit.type='submit';submit.className='button primary';submit.textContent='Перейти к оплате '+p.sum+' ₽';form.append(submit);area.replaceChildren(form);
  }catch(error){area.textContent=error.message||'Не удалось подготовить оплату.';}
 }));const {data:{session}}=await publicClient.auth.getSession();if(session){const adminDrawer=document.getElementById('adminDrawerLink');if(adminDrawer){try{const check=await fetch('/api/admin/check',{headers:{Authorization:`Bearer ${session.access_token}`},cache:'no-store'});adminDrawer.hidden=!check.ok;const adminMenu=document.getElementById('adminMenuLink');if(adminMenu)adminMenu.hidden=!check.ok;}catch{adminDrawer.hidden=true;}}const {data:{user}}=await publicClient.auth.getUser();const {data:profile}=await publicClient.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle();const name=profile?.display_name||user.user_metadata?.display_name||user.user_metadata?.full_name||user.email||'Пользователь';document.querySelectorAll('[data-profile-name]').forEach(x=>x.textContent=name);document.querySelectorAll('[data-profile-email]').forEach(x=>x.textContent=user.email||'');const url=profile?.avatar_url||user.user_metadata?.avatar_url;document.querySelectorAll('[data-profile-avatar]').forEach(img=>{if(url){img.src=url;img.hidden=false;}});document.querySelectorAll('[data-avatar-initials]').forEach(x=>{x.textContent=name.trim().charAt(0).toUpperCase();x.hidden=!!url;});const login=document.querySelector('.drawer-login');if(login)login.textContent='Открыть личный кабинет';}}}catch(e){console.warn('Profile drawer session lookup failed',e.message);}return;}
