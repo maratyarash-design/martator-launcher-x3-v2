@@ -211,14 +211,16 @@ downloadModal?.addEventListener('click',event=>{if(event.target===downloadModal)
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDownloadModal();});
 
 
-// Modrinth-powered library browser: mods, modpacks and downloadable player presets.
+// Modrinth-powered library browser. Open in-place; never navigate to the account/profile page.
 const libraryModal=document.getElementById('libraryModal');
-const openLibraryModal=()=>{if(libraryModal){closeDrawer();libraryModal.hidden=false;document.body.style.overflow='hidden';if(!libraryLoaded){libraryLoaded=true;loadModrinthProjects();}}};
-const closeLibraryModal=()=>{if(libraryModal){libraryModal.hidden=true;document.body.style.overflow='';}};
-document.querySelectorAll('[data-library-open]').forEach(control=>control.addEventListener('click',event=>{event.preventDefault();document.querySelector('nav.open')?.classList.remove('open');document.getElementById('menuToggle')?.setAttribute('aria-expanded','false');openLibraryModal();}));
+let libraryLoaded=false,libraryKind='mod',libraryPage=0,libraryTotal=0,libraryQuery='',libraryLoader='',libraryGameVersion='',libraryBusy=false;
+const libraryEl=id=>document.getElementById(id);
+const openLibraryModal=(event)=>{event?.preventDefault();event?.stopPropagation();if(!libraryModal)return;closeDrawer();document.querySelectorAll('nav.open').forEach(nav=>nav.classList.remove('open'));document.getElementById('menuToggle')?.setAttribute('aria-expanded','false');libraryModal.hidden=false;document.body.style.overflow='hidden';if(!libraryLoaded){libraryLoaded=true;loadModrinthProjects();}};
+const closeLibraryModal=()=>{if(!libraryModal)return;libraryModal.hidden=true;document.body.style.overflow='';};
+document.querySelectorAll('[data-library-open]').forEach(control=>control.addEventListener('click',openLibraryModal,true));
 document.querySelectorAll('[data-library-close]').forEach(control=>control.addEventListener('click',closeLibraryModal));
 libraryModal?.addEventListener('click',event=>{if(event.target===libraryModal)closeLibraryModal();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLibraryModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&libraryModal&&!libraryModal.hidden)closeLibraryModal();});
 let libraryLoaded=false,libraryKind='mod',libraryPage=0,libraryTotal=0,libraryQuery='',libraryLoader='',libraryGameVersion='',libraryBusy=false;
 const libraryEl=id=>document.getElementById(id);
 const libraryPresetsData=[
