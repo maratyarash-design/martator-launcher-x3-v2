@@ -66,7 +66,7 @@ begin
     v_order.user_id,
     v_order.plan,
     'active',
-    case when v_order.plan = 'PRO' then now() + interval '30 days' else null end
+    case when v_order.plan = 'PRO' then now() + interval '150 days' else null end
   );
 
   update public.martator_payment_orders
