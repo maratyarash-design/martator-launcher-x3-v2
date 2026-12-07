@@ -120,7 +120,7 @@ backdrop?.addEventListener('click',closeDrawer);document.addEventListener('keydo
 // Cabinet tabs and drawer deep links
 function selectCabinetTab(name){const tab=document.querySelector(`[data-cabinet-tab="${name}"]`);if(!tab)return;document.querySelectorAll('[data-cabinet-tab]').forEach(x=>{const active=x===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false');});document.querySelectorAll('.cabinet-view').forEach(v=>v.hidden=v.id!==tab.getAttribute('aria-controls'));}
 document.querySelectorAll('[data-cabinet-tab]').forEach(tab=>tab.addEventListener('click',()=>selectCabinetTab(tab.dataset.cabinetTab)));
-const initialTab=({'#cabinetKeys':'keys','#activate':'keys','#cabinetPurchases':'purchases','#cabinetSubscription':'subscription','#cabinetDevices':'devices','#cabinetPayments':'payments','#paymentMethods':'methods','#profileSettings':'profile'})[location.hash];if(initialTab)selectCabinetTab(initialTab);
+const initialTab=({'#cabinetKeys':'keys','#activate':'keys','#cabinetPurchases':'purchases','#cabinetSubscription':'subscription','#cabinetDevices':'devices','#cabinetPayments':'payments','#profileSettings':'profile'})[location.hash];if(initialTab)selectCabinetTab(initialTab);
 document.querySelectorAll('[data-drawer-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();selectCabinetTab(a.dataset.drawerTab);closeDrawer();if(a.hash==='#activate')document.getElementById('activationKey')?.focus();document.getElementById('cabinet')?.scrollIntoView({behavior:'smooth',block:'start'});}));
 window.addEventListener('load',async()=>{
  const $=id=>document.getElementById(id);const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
