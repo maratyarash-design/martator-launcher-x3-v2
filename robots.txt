@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /account.html
-Disallow: /admin.html
 Disallow: /api/
 
 Sitemap: https://martator-launcher-x3-v2.pages.dev/sitemap.xml
