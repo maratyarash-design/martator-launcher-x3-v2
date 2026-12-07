@@ -249,7 +249,7 @@ async function loadModrinthProjects(){
  const facets=[[ 'project_type:'+libraryKind ]];if(libraryLoader)facets.push(['categories:'+libraryLoader]);if(libraryGameVersion)facets.push(['versions:'+libraryGameVersion]);
  const params=new URLSearchParams({query:libraryQuery,facets:JSON.stringify(facets),index:libraryQuery?'relevance':'downloads',limit:'20',offset:String(libraryPage*20)});
  try{
-  const response=await fetch('https://api.modrinth.com/v2/search?'+params.toString(),{headers:{'Accept':'application/json','User-Agent':'MARTATOR-LAUNCHER-X3/1.0 (library browser)'}});
+  const response=await fetch('https://api.modrinth.com/v2/search?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Modrinth временно недоступен ('+response.status+'). Попробуй ещё раз.');
   const data=await response.json();libraryTotal=data.total_hits||0;libraryEl('libraryResultLabel').textContent=libraryKind==='mod'?'Моды Modrinth':'Сборки Modrinth';libraryEl('libraryResultCount').textContent=libraryTotal.toLocaleString('ru-RU')+' проектов';libraryEl('libraryPageLabel').textContent='Страница '+(libraryPage+1);libraryEl('libraryPrev').disabled=libraryPage===0;libraryEl('libraryNext').disabled=(libraryPage+1)*20>=libraryTotal;
   host.replaceChildren();if(!data.hits?.length){const empty=document.createElement('div');empty.className='library-loading';empty.textContent='Ничего не найдено. Измени запрос или фильтры.';host.append(empty);}
