@@ -232,3 +232,14 @@
 .checkout-payment-icon.yoomoney{background:linear-gradient(145deg,#596bff 0%,#9874ff 100%);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(105,112,255,.2)}
 .checkout-payment-icon .yoomoney-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e94b35;color:#fff;font-family:Arial,sans-serif;font-size:25px;font-weight:900;line-height:1;letter-spacing:-2px;padding-right:2px}
 .checkout-payment-icon.bank-card{background:linear-gradient(145deg,#596bff,#9874ff);color:#fff;font-family:Arial,sans-serif;font-size:27px;line-height:1;letter-spacing:0}
+
+
+/* Modrinth version picker and direct download action */
+.library-version-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;padding:12px;border:1px solid #ffffff16;border-radius:10px;background:#080a18a8}
+.library-version-label{grid-column:1/-1;color:#aeb0c8;font-size:10px;font-weight:700}
+.library-version-select{min-width:0;width:100%;padding:11px 12px;border:1px solid #ffffff25;border-radius:8px;background:#111426;color:#f4f3ff;font:inherit;font-size:11px;outline:none}
+.library-version-select:focus{border-color:#9c8bff}
+.library-version-download{white-space:nowrap;padding:11px 14px;font-size:10px}
+.library-version-download:disabled{opacity:.4;cursor:not-allowed}
+.library-version-download-status{grid-column:1/-1;color:#9296b3;font-size:9px;overflow-wrap:anywhere}
+@media(max-width:480px){.library-version-picker{grid-template-columns:1fr}.library-version-label,.library-version-download-status{grid-column:1}.library-version-download{width:100%}}
