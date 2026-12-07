@@ -289,10 +289,20 @@ function createModrinthCard(project){
 }
 async function loadModrinthVersions(project,host){
  host.dataset.loaded='1';host.textContent='Загружаем версии…';try{
-  const slug=encodeURIComponent(project.slug||project.project_id);const params=new URLSearchParams({limit:'20'});if(libraryGameVersion)params.set('game_versions',JSON.stringify([libraryGameVersion]));if(libraryLoader)params.set('loaders',JSON.stringify([libraryLoader]));
+  const slug=encodeURIComponent(project.slug||project.project_id);const params=new URLSearchParams({limit:'50'});if(libraryGameVersion)params.set('game_versions',JSON.stringify([libraryGameVersion]));if(libraryLoader)params.set('loaders',JSON.stringify([libraryLoader]));
   const response=await fetch('https://api.modrinth.com/v2/project/'+slug+'/version?'+params.toString(),{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Не удалось получить версии ('+response.status+').');const versions=await response.json();host.replaceChildren();
   if(!versions.length){host.textContent='Подходящих версий нет для выбранных фильтров.';return;}
-  versions.forEach(version=>{const row=document.createElement('div');row.className='library-version-row';const label=document.createElement('span');label.textContent=(version.name||version.version_number)+' · '+(version.game_versions||[]).join(', ')+' · '+(version.loaders||[]).join('/');row.append(label);(version.files||[]).forEach(file=>{const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Скачать '+(file.filename||'файл');row.append(link);});host.append(row);});
+  const picker=document.createElement('div');picker.className='library-version-picker';
+  const label=document.createElement('label');label.className='library-version-label';label.textContent='Выбери версию '+(libraryKind==='mod'?'мода':'сборки');
+  const select=document.createElement('select');select.className='library-version-select';select.setAttribute('aria-label','Выбрать версию для скачивания');
+  versions.forEach((version,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(version.name||version.version_number)+' · MC '+((version.game_versions||[]).join(', ')||'любая версия')+(version.loaders?.length?' · '+version.loaders.join('/'):'');select.append(option);});
+  const download=document.createElement('button');download.type='button';download.className='button primary library-version-download';download.textContent='Скачать выбранную версию';
+  const status=document.createElement('small');status.className='library-version-download-status';status.setAttribute('aria-live','polite');
+  const getFile=()=>{const version=versions[Number(select.value)];const files=version?.files||[];return files.find(file=>file.primary)||files[0];};
+  const updateDownload=()=>{const file=getFile();download.disabled=!file;status.textContent=file?'Файл: '+file.filename:'У этой версии нет доступного файла.';};
+  select.addEventListener('change',updateDownload);
+  download.addEventListener('click',()=>{const file=getFile();if(!file?.url){status.textContent='Не удалось найти файл этой версии.';return;}const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';link.download=file.filename||'';document.body.append(link);link.click();link.remove();status.textContent='Открыта загрузка: '+(file.filename||'файл');});
+  picker.append(label,select,download,status);host.append(picker);updateDownload();
  }catch(error){host.textContent=error.message||'Ошибка загрузки версий.';}
 }
 libraryEl('librarySearchForm')?.addEventListener('submit',event=>{event.preventDefault();libraryPage=0;loadModrinthProjects();});
