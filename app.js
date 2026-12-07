@@ -196,13 +196,24 @@ $('avatarFile')?.addEventListener('change',async e=>{const file=e.target.files?.
   const paymentLabel=new URLSearchParams(location.search).get('payment');
   if(paymentLabel){
     try{
-      const result=await api('/api/payments/order?label='+encodeURIComponent(paymentLabel));
-      const order=result.order;
-      if(order.status==='paid'&&order.licenseKey){
+      let order=null;
+      // ЮMoney может доставить HTTP-уведомление не мгновенно.
+      // Проверяем заказ повторно, чтобы ключ появился в кабинете без ручного обновления.
+      for(let attempt=0;attempt<60;attempt++){
+        const result=await api('/api/payments/order?label='+encodeURIComponent(paymentLabel));
+        order=result.order;
+        if(order.status==='paid'&&order.licenseKey)break;
+        if(order.status!=='pending')throw new Error('Заказ не ожидает оплату. Обратись в поддержку.');
+        if(attempt<59)await new Promise(resolve=>setTimeout(resolve,5000));
+      }
+      if(order?.status==='paid'&&order.licenseKey){
         showMessage('authError','Оплата подтверждена! Твой ключ '+order.plan+': '+order.licenseKey);
         const keyField=$('activationKey');if(keyField)keyField.value=order.licenseKey;
+        await loadData();
+        selectCabinetTab('receivedKeys');
+        $('cabinetReceivedKeys')?.scrollIntoView({behavior:'smooth',block:'center'});
       }else{
-        showMessage('authError','Заказ создан. ЮMoney ещё не прислал подтверждение оплаты. Обнови страницу немного позже.');
+        showMessage('authError','Платёж пока не подтверждён ЮMoney. Деньги не нужно отправлять повторно. Ключ появится после получения уведомления; обнови кабинет позже.');
       }
     }catch(err){showMessage('authError',err.message||'Не удалось проверить оплату.',true);}
   }};
