@@ -145,7 +145,7 @@ window.addEventListener('load',async()=>{
    r.addEventListener('change',()=>{choices.querySelectorAll('.checkout-payment-option').forEach(x=>x.classList.toggle('selected',x.contains(r)));});
    const icon=document.createElement('span');icon.className='checkout-payment-icon '+kind;icon.setAttribute('aria-hidden','true');
    if(kind==='yoomoney'){icon.innerHTML='<span class="yoomoney-mark">Ю</span>';}
-   else{icon.innerHTML='<svg class="bank-card-mark" viewBox="0 0 48 36" role="presentation" focusable="false"><rect x="2" y="3" width="44" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3 12h42" stroke="currentColor" stroke-width="4"/><path d="M9 24h11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';}
+   else{icon.textContent='💳';icon.setAttribute('aria-label','Банковская карта');}
    const copy=document.createElement('span');copy.className='checkout-payment-copy';
    const title=document.createElement('strong');title.textContent=label;
    const sub=document.createElement('small');sub.textContent=description;
