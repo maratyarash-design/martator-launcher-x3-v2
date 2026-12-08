@@ -235,7 +235,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDownloa
 
 // Modrinth-powered library browser. Open in-place; never navigate to the account/profile page.
 const libraryModal=document.getElementById('libraryModal');
-let libraryLoaded=false,libraryKind='mod',libraryPage=0,libraryTotal=0,libraryQuery='',libraryLoader='',libraryGameVersion='',libraryBusy=false;
+let libraryLoaded=false,libraryKind='mod',libraryPage=0,libraryTotal=0,libraryQuery='',libraryLoader='',libraryGameVersion='',libraryBusy=false,libraryRequestId=0;
 const libraryEl=id=>document.getElementById(id);
 const openLibraryModal=(event)=>{event?.preventDefault();event?.stopPropagation();if(!libraryModal)return;closeDrawer();document.querySelectorAll('nav.open').forEach(nav=>nav.classList.remove('open'));document.getElementById('menuToggle')?.setAttribute('aria-expanded','false');libraryModal.hidden=false;document.body.style.overflow='hidden';if(!libraryLoaded){libraryLoaded=true;loadModrinthProjects();}};
 const closeLibraryModal=()=>{if(!libraryModal)return;libraryModal.hidden=true;document.body.style.overflow='';};
@@ -260,40 +260,65 @@ function downloadLibraryPreset(preset){
 }
 function setLibraryTab(kind){
  libraryKind=kind;libraryPage=0;document.querySelectorAll('[data-library-tab]').forEach(b=>b.classList.toggle('active',b.dataset.libraryTab===kind));
- const presets=kind==='presets';libraryEl('libraryPresets').hidden=!presets;libraryEl('libraryResults').hidden=presets;libraryEl('librarySearchForm').hidden=presets;libraryEl('libraryPrev').hidden=presets;libraryEl('libraryNext').hidden=presets;libraryEl('libraryPageLabel').hidden=presets;
- if(presets){renderLibraryPresets();return;}libraryEl('librarySearch').placeholder=kind==='mod'?'Поиск модов…':'Поиск сборок…';loadModrinthProjects();
+ const presets=kind==='presets',shader=kind==='shader';
+ libraryEl('libraryPresets').hidden=!presets;libraryEl('libraryResults').hidden=presets;libraryEl('librarySearchForm').hidden=presets;libraryEl('libraryPrev').hidden=presets;libraryEl('libraryNext').hidden=presets;libraryEl('libraryPageLabel').hidden=presets;
+ const loader=libraryEl('libraryLoader');if(loader){loader.hidden=shader;if(shader)loader.value='';}
+ if(presets){renderLibraryPresets();return;}
+ libraryEl('librarySearch').placeholder=shader?'Поиск шейдеров…':kind==='mod'?'Поиск модов…':'Поиск сборок…';
+ loadModrinthProjects();
 }
 document.querySelectorAll('[data-library-tab]').forEach(b=>b.addEventListener('click',()=>setLibraryTab(b.dataset.libraryTab)));
 async function loadModrinthProjects(){
- if(libraryBusy||libraryKind==='presets')return;libraryBusy=true;
- const host=libraryEl('libraryResults');if(!host)return;host.hidden=false;libraryEl('libraryPresets').hidden=true;host.replaceChildren();const loading=document.createElement('div');loading.className='library-loading';loading.textContent='Загружаем каталог Modrinth…';host.append(loading);
- libraryQuery=libraryEl('librarySearch')?.value.trim()||'';libraryLoader=libraryEl('libraryLoader')?.value||'';libraryGameVersion=libraryEl('libraryGameVersion')?.value||'';
- const facets=[[ 'project_type:'+libraryKind ]];if(libraryLoader)facets.push(['categories:'+libraryLoader]);if(libraryGameVersion)facets.push(['versions:'+libraryGameVersion]);
+ if(libraryKind==='presets')return;
+ const requestId=++libraryRequestId;libraryBusy=true;
+ const kind=libraryKind,host=libraryEl('libraryResults');if(!host){libraryBusy=false;return;}
+ host.hidden=false;libraryEl('libraryPresets').hidden=true;host.replaceChildren();const loading=document.createElement('div');loading.className='library-loading';loading.textContent=kind==='shader'?'Загружаем каталог шейдеров Modrinth…':'Загружаем каталог Modrinth…';host.append(loading);
+ libraryQuery=libraryEl('librarySearch')?.value.trim()||'';libraryLoader=kind==='shader'?'':(libraryEl('libraryLoader')?.value||'');libraryGameVersion=libraryEl('libraryGameVersion')?.value||'';
+ const facets=[['project_type:'+kind]];if(libraryLoader)facets.push(['categories:'+libraryLoader]);if(libraryGameVersion)facets.push(['versions:'+libraryGameVersion]);
  const params=new URLSearchParams({query:libraryQuery,facets:JSON.stringify(facets),index:libraryQuery?'relevance':'downloads',limit:'20',offset:String(libraryPage*20)});
  try{
   const response=await fetch('https://api.modrinth.com/v2/search?'+params.toString(),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('Modrinth временно недоступен ('+response.status+'). Попробуй ещё раз.');
-  const data=await response.json();libraryTotal=data.total_hits||0;libraryEl('libraryResultLabel').textContent=libraryKind==='mod'?'Моды Modrinth':'Сборки Modrinth';libraryEl('libraryResultCount').textContent=libraryTotal.toLocaleString('ru-RU')+' проектов';libraryEl('libraryPageLabel').textContent='Страница '+(libraryPage+1);libraryEl('libraryPrev').disabled=libraryPage===0;libraryEl('libraryNext').disabled=(libraryPage+1)*20>=libraryTotal;
+  const data=await response.json();if(requestId!==libraryRequestId)return;
+  libraryTotal=data.total_hits||0;
+  libraryEl('libraryResultLabel').textContent=kind==='shader'?'Шейдеры Modrinth':kind==='mod'?'Моды Modrinth':'Сборки Modrinth';
+  libraryEl('libraryResultCount').textContent=libraryTotal.toLocaleString('ru-RU')+' проектов';libraryEl('libraryPageLabel').textContent='Страница '+(libraryPage+1);libraryEl('libraryPrev').disabled=libraryPage===0;libraryEl('libraryNext').disabled=(libraryPage+1)*20>=libraryTotal;
   host.replaceChildren();if(!data.hits?.length){const empty=document.createElement('div');empty.className='library-loading';empty.textContent='Ничего не найдено. Измени запрос или фильтры.';host.append(empty);}
-  (data.hits||[]).forEach(project=>host.append(createModrinthCard(project)));
- }catch(error){host.replaceChildren();const message=document.createElement('div');message.className='library-loading library-error';message.textContent=error.message||'Не удалось загрузить каталог.';const retry=document.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='Повторить';retry.addEventListener('click',loadModrinthProjects);host.append(message,retry);}
- finally{libraryBusy=false;}
+  (data.hits||[]).forEach(project=>host.append(createModrinthCard(project,kind)));
+ }catch(error){if(requestId!==libraryRequestId)return;host.replaceChildren();const message=document.createElement('div');message.className='library-loading library-error';message.textContent=error.message||'Не удалось загрузить каталог.';const retry=document.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='Повторить';retry.addEventListener('click',loadModrinthProjects);host.append(message,retry);}
+ finally{if(requestId===libraryRequestId)libraryBusy=false;}
 }
 function makeLibraryIconFallback(){const fallback=document.createElement('div');fallback.className='library-project-icon library-project-icon-fallback';fallback.textContent='✦';fallback.setAttribute('aria-hidden','true');return fallback;}
-function createModrinthCard(project){
+function createModrinthCard(project,kind=libraryKind){
  const card=document.createElement('article');card.className='library-project-card';const top=document.createElement('div');top.className='library-project-top';
- const icon=project.icon_url?document.createElement('img'):makeLibraryIconFallback();icon.className='library-project-icon';if(project.icon_url){icon.src=project.icon_url;icon.alt='Иконка '+(project.title||'мода');icon.loading='lazy';icon.onerror=()=>icon.replaceWith(makeLibraryIconFallback());}top.append(icon);
+ const icon=project.icon_url?document.createElement('img'):makeLibraryIconFallback();icon.className='library-project-icon';if(project.icon_url){icon.src=project.icon_url;icon.alt='Иконка '+(project.title||'проекта');icon.loading='lazy';icon.onerror=()=>icon.replaceWith(makeLibraryIconFallback());}top.append(icon);
  const info=document.createElement('div');const title=document.createElement('h3');title.textContent=project.title||'Без названия';const author=document.createElement('small');author.textContent='Автор: '+(project.author||'неизвестен');info.append(title,author);top.append(info);
  const desc=document.createElement('p');desc.textContent=project.description||'Описание отсутствует';const meta=document.createElement('div');meta.className='library-project-meta';const downloads=document.createElement('span');downloads.textContent=(project.downloads||0).toLocaleString('ru-RU')+' загрузок';const versions=document.createElement('span');versions.textContent=(project.versions||[]).slice(0,4).join(', ')||'Версии не указаны';meta.append(downloads,versions);
- const actions=document.createElement('div');actions.className='library-project-actions';const page=document.createElement('a');page.href='https://modrinth.com/'+(libraryKind==='mod'?'mod/':'modpack/')+encodeURIComponent(project.slug||project.project_id);page.target='_blank';page.rel='noopener noreferrer';page.textContent='Страница проекта';const show=document.createElement('button');show.type='button';show.className='button secondary';show.textContent='Файлы и версии';const files=document.createElement('div');files.className='library-version-list';files.hidden=true;show.addEventListener('click',()=>{if(files.hidden){files.hidden=false;show.textContent='Скрыть версии';if(!files.dataset.loaded)loadModrinthVersions(project,files);}else{files.hidden=true;show.textContent='Файлы и версии';}});actions.append(page,show);card.append(top,desc,meta,actions,files);return card;
+ const actions=document.createElement('div');actions.className='library-project-actions';
+ const page=document.createElement('a');const route=kind==='shader'?'shader':kind==='mod'?'mod':'modpack';page.href='https://modrinth.com/'+route+'/'+encodeURIComponent(project.slug||project.project_id);page.target='_blank';page.rel='noopener noreferrer';page.textContent='Страница проекта';
+ let preview=null;
+ if(kind==='shader'){const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='button secondary';previewButton.textContent='Смотреть шейдер';preview=document.createElement('div');preview.className='library-shader-preview';preview.hidden=true;previewButton.addEventListener('click',()=>{preview.hidden=!preview.hidden;previewButton.textContent=preview.hidden?'Смотреть шейдер':'Скрыть просмотр';if(!preview.hidden&&!preview.dataset.loaded)loadModrinthGallery(project,preview);});actions.append(previewButton);}
+ const show=document.createElement('button');show.type='button';show.className='button secondary';show.textContent='Файлы и версии';const files=document.createElement('div');files.className='library-version-list';files.hidden=true;show.addEventListener('click',()=>{if(files.hidden){files.hidden=false;show.textContent='Скрыть версии';if(!files.dataset.loaded)loadModrinthVersions(project,files,kind);}else{files.hidden=true;show.textContent='Файлы и версии';}});
+ actions.append(page,show);card.append(top,desc,meta,actions);if(preview)card.append(preview);card.append(files);return card;
 }
-async function loadModrinthVersions(project,host){
+async function loadModrinthGallery(project,host){
+ host.dataset.loaded='1';host.textContent='Загружаем изображения шейдера…';
+ try{
+  const response=await fetch('https://api.modrinth.com/v2/project/'+encodeURIComponent(project.project_id||project.slug),{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('Не удалось загрузить просмотр ('+response.status+').');
+  const details=await response.json(),gallery=Array.isArray(details.gallery)?details.gallery:[];
+  host.replaceChildren();
+  if(!gallery.length){const empty=document.createElement('p');empty.className='library-shader-empty';empty.textContent='Автор пока не добавил изображения для предпросмотра.';host.append(empty);return;}
+  gallery.forEach(item=>{if(!item.url)return;const figure=document.createElement('figure');figure.className='library-shader-shot';const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';const img=document.createElement('img');img.src=item.url;img.alt=item.title||('Скриншот '+(project.title||'шейдера'));img.loading='lazy';link.append(img);figure.append(link);if(item.title||item.description){const caption=document.createElement('figcaption');caption.textContent=item.title||item.description;figure.append(caption);}host.append(figure);});
+ }catch(error){host.textContent=error.message||'Не удалось загрузить изображения шейдера.';}
+}
+async function loadModrinthVersions(project,host,kind=libraryKind){
  host.dataset.loaded='1';host.textContent='Загружаем версии…';try{
-  const slug=encodeURIComponent(project.slug||project.project_id);const params=new URLSearchParams({limit:'50'});if(libraryGameVersion)params.set('game_versions',JSON.stringify([libraryGameVersion]));if(libraryLoader)params.set('loaders',JSON.stringify([libraryLoader]));
+  const slug=encodeURIComponent(project.slug||project.project_id);const params=new URLSearchParams({limit:'50'});if(libraryGameVersion)params.set('game_versions',JSON.stringify([libraryGameVersion]));if(kind!=='shader'&&libraryLoader)params.set('loaders',JSON.stringify([libraryLoader]));
   const response=await fetch('https://api.modrinth.com/v2/project/'+slug+'/version?'+params.toString(),{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Не удалось получить версии ('+response.status+').');const versions=await response.json();host.replaceChildren();
   if(!versions.length){host.textContent='Подходящих версий нет для выбранных фильтров.';return;}
   const picker=document.createElement('div');picker.className='library-version-picker';
-  const label=document.createElement('label');label.className='library-version-label';label.textContent='Выбери версию '+(libraryKind==='mod'?'мода':'сборки');
+  const label=document.createElement('label');label.className='library-version-label';label.textContent='Выбери версию '+(kind==='mod'?'мода':kind==='shader'?'шейдера':'сборки');
   const select=document.createElement('select');select.className='library-version-select';select.setAttribute('aria-label','Выбрать версию для скачивания');
   versions.forEach((version,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(version.name||version.version_number)+' · MC '+((version.game_versions||[]).join(', ')||'любая версия')+(version.loaders?.length?' · '+version.loaders.join('/'):'');select.append(option);});
   const download=document.createElement('button');download.type='button';download.className='button primary library-version-download';download.textContent='Скачать выбранную версию';
