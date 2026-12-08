@@ -257,37 +257,26 @@
 @media(max-width:560px){.library-shader-preview{grid-template-columns:1fr}}
 
 
-/* Stable library layout: keep title, category tabs and filters fixed;
-   scroll only the catalog content (especially important for iOS Safari). */
+/* Natural library scrolling: heading and tabs move away with the page. */
 .library-modal.library-browser{
-  display:flex!important;
-  flex-direction:column!important;
+  display:block!important;
   min-height:0!important;
-  overflow:hidden!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
 }
 .library-modal.library-browser .library-tabs{
-  position:relative!important;
+  position:static!important;
   top:auto!important;
-  flex:0 0 auto!important;
-  background:linear-gradient(180deg,#14182b 75%,transparent)!important;
+  background:transparent!important;
 }
 .library-modal.library-browser .library-scroll-area{
-  flex:1 1 auto;
-  min-height:0;
-  overflow-y:auto;
-  overflow-x:hidden;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-gutter:stable;
-  padding:2px 3px 8px 0;
+  display:contents;
 }
 @media(max-width:700px){
   .library-modal.library-browser{
     height:96dvh!important;
     max-height:96dvh!important;
-  }
-  .library-modal.library-browser .library-scroll-area{
-    touch-action:pan-y;
-    scrollbar-width:thin;
   }
 }
