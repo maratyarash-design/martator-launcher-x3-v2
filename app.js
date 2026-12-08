@@ -259,6 +259,7 @@ function downloadLibraryPreset(preset){
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='martator-'+preset.id+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function setLibraryTab(kind){
+ libraryRequestId++;libraryBusy=false;
  libraryKind=kind;libraryPage=0;document.querySelectorAll('[data-library-tab]').forEach(b=>b.classList.toggle('active',b.dataset.libraryTab===kind));
  const presets=kind==='presets',shader=kind==='shader';
  libraryEl('libraryPresets').hidden=!presets;libraryEl('libraryResults').hidden=presets;libraryEl('librarySearchForm').hidden=presets;libraryEl('libraryPrev').hidden=presets;libraryEl('libraryNext').hidden=presets;libraryEl('libraryPageLabel').hidden=presets;
