@@ -280,3 +280,9 @@
     max-height:96dvh!important;
   }
 }
+
+/* Download modal: reuse the original hero logo without stretching */
+.download-modal-logo{width:76px;height:76px;margin:0 auto 20px;animation:none;flex:0 0 76px}
+.download-modal-logo .logo-ring{inset:0;border-radius:22px;transform:rotate(45deg)}
+.download-modal-logo .logo-core{font-size:30px;letter-spacing:-4px;white-space:nowrap}
+.download-modal-logo .logo-core span{font-size:11px;letter-spacing:-1px}
