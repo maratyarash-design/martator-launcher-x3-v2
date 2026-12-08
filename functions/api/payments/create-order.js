@@ -1,6 +1,7 @@
 import { authenticate, dbRequest, json } from "../../_shared/admin.js";
 
 const PLANS = {
+  START: { amount: 99, durationDays: 30 },
   PRO: { amount: 320, durationDays: 150 },
   LIFETIME: { amount: 950, durationDays: null }
 };
@@ -18,7 +19,7 @@ export async function onRequestPost(context) {
 
   const plan = String(input.plan || "").toUpperCase();
   const pricing = PLANS[plan];
-  if (!pricing) return json({ error: "Можно купить только PRO или LIFETIME." }, 400);
+  if (!pricing) return json({ error: "Можно купить только START, PRO или LIFETIME." }, 400);
 
   try {
     const label = "MARTATOR-" + crypto.randomUUID().replace(/-/g, "");
