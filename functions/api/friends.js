@@ -31,20 +31,17 @@ export async function onRequestGet(context) {
         banner_url: profile.banner_url || null
       }});
     }
+    const code = (url.searchParams.get("code") || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
     const term = (url.searchParams.get("q") || "").trim().slice(0, 60);
     const edges = await dbRequest(context.env,
       "martator_friendships?select=id,requester_id,addressee_id,status,created_at&or=(requester_id.eq." +
       userId + ",addressee_id.eq." + userId + ")&order=created_at.desc");
     const relatedIds = (edges || []).flatMap(e => [e.requester_id, e.addressee_id]);
-    const searchRows = term.length >= 2
-      ? await dbRequest(context.env, "profiles?" + query({
-          select: "id,display_name,avatar_url",
-          display_name: "ilike.*" + term.replace(/[,*()]/g, " ") + "*",
-          id: "neq." + userId,
-          order: "display_name.asc",
-          limit: "12"
-        }))
-      : [];
+    const searchRows = code
+      ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code", friend_code: "eq." + code, id: "neq." + userId, limit: "1" }))
+      : term.length >= 2
+        ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code", display_name: "ilike.*" + term.replace(/[,*()]/g, " ") + "*", id: "neq." + userId, order: "display_name.asc", limit: "12" }))
+        : [];
     const searchIds = (searchRows || []).map(p => p.id);
     const profiles = await profilesFor(context.env, [...relatedIds, ...searchIds]);
     const mapped = (edges || []).map(e => ({
@@ -61,7 +58,8 @@ export async function onRequestGet(context) {
         ? (mapped.find(e => e.user?.id === p.id)?.status === "accepted" ? "friend" : "pending")
         : "none"
     }));
-    return json({ friends, incoming, outgoing, search });
+    const ownRows = await dbRequest(context.env, "profiles?select=friend_code&id=eq." + userId + "&limit=1");
+    return json({ friends, incoming, outgoing, search, friendCode: ownRows?.[0]?.friend_code || null });
   } catch (error) {
     return json({ error: error.message || "Не удалось загрузить друзей." }, 500);
   }
