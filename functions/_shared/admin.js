@@ -15,7 +15,7 @@ export { json };
 export async function authenticate(context) {
   const { env, request } = context;
   const authorization = request.headers.get("Authorization") || "";
-  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token || token.length > 8192) {
     return { response: json({ error: "Требуется вход в аккаунт." }, 401) };
   }
@@ -26,7 +26,7 @@ export async function authenticate(context) {
 
   let response;
   try {
-    response = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+    response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
       signal: AbortSignal.timeout(8000)
     });
@@ -55,7 +55,7 @@ export async function requireOwner(context) {
 }
 
 export async function dbRequest(env, path, options = {}) {
-  const base = env.SUPABASE_URL.replace(/\\/$/, "");
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
   let response;
   try {
     response = await fetch(base + "/rest/v1/" + path, {
@@ -75,7 +75,6 @@ export async function dbRequest(env, path, options = {}) {
   let data = null;
   try { data = body ? JSON.parse(body) : null; } catch { data = body; }
   if (!response.ok) {
-    // Never return raw Postgres/PostgREST details to visitors.
     throw new Error("Не удалось выполнить запрос к базе данных.");
   }
   return data;
