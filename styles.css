@@ -317,3 +317,25 @@
 .friend-pending{font-size:9px;color:#b8adff}
 .friends-empty{padding:14px;color:#9295ad;font-size:10px;line-height:1.7;border:1px dashed #ffffff18;border-radius:9px}
 @media(max-width:650px){.friends-columns{grid-template-columns:1fr}.friends-search-form{align-items:stretch}.friends-search-form .button{padding:12px}.friend-row{flex-wrap:wrap}.friend-actions{margin-left:auto}}
+
+
+/* Public player profile modal */
+.friend-avatar{padding:0;border:0;cursor:pointer}
+.friend-avatar:focus-visible,.friend-profile-name:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+.friend-profile-name{display:block;width:100%;padding:0;border:0;background:transparent;color:#f5f4ff;text-align:left;cursor:pointer;font:inherit;font-weight:800}
+.friend-profile-name:hover{color:#b9aaff}
+.public-profile-backdrop{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;padding:18px;background:rgba(2,4,12,.78);backdrop-filter:blur(12px)}
+.public-profile-backdrop[hidden]{display:none}
+.public-profile-modal{position:relative;width:min(560px,100%);overflow:hidden;border:1px solid rgba(173,157,255,.28);border-radius:20px;background:linear-gradient(155deg,#151a30,#090d1a 72%);box-shadow:0 30px 100px #000b;animation:publicProfileIn .24s ease-out}
+@keyframes publicProfileIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.public-profile-close{position:absolute;z-index:2;top:12px;right:12px;width:36px;height:36px;border:1px solid #ffffff30;border-radius:50%;background:#080b18b8;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.public-profile-banner{height:190px;background:linear-gradient(110deg,#202a50,#29234d,#142b43);background-size:cover;background-position:center}
+.public-profile-identity{display:flex;align-items:flex-end;gap:16px;padding:0 24px;margin-top:-48px;position:relative}
+.public-profile-avatar-wrap{width:104px;height:104px;flex:0 0 104px;display:grid;place-items:center;overflow:hidden;border:4px solid #11162a;border-radius:50%;background:linear-gradient(135deg,#7188ff,#a06bff);box-shadow:0 10px 28px #0008}
+.public-profile-avatar{width:100%;height:100%;object-fit:cover}
+.public-profile-avatar-fallback{color:#fff;font-size:34px;font-weight:900}
+.public-profile-title-wrap{min-width:0;padding-bottom:8px}
+.public-profile-title-wrap .eyebrow{font-size:9px;letter-spacing:1.6px}
+.public-profile-title-wrap h2{margin:5px 0 0;color:#fff;font-size:clamp(18px,4vw,25px);overflow-wrap:anywhere}
+.public-profile-foot{margin-top:22px;padding:14px 24px;border-top:1px solid #ffffff12;color:#929ab8;font-size:10px}
+@media(max-width:520px){.public-profile-banner{height:150px}.public-profile-identity{padding:0 16px;gap:12px}.public-profile-avatar-wrap{width:84px;height:84px;flex-basis:84px}.public-profile-foot{padding:13px 16px}}
