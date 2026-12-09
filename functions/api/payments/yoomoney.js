@@ -81,7 +81,8 @@ export async function onRequestPost(context) {
         p_amount: credited.toFixed(2),
         p_currency: "643",
         p_key_hash: keyHash,
-        p_key_plaintext: key
+        p_key_plaintext: key,
+        p_payment_method: params.get("notification_type") === "card-incoming" ? "Банковская карта" : "ЮMoney"
       })
     });
     if (result?.status === "paid" || result?.status === "already_paid") {
