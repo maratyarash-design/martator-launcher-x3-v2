@@ -15,6 +15,7 @@ alter table public.martator_friendships enable row level security;
 -- The Friends API accesses this table with the server-side service role.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.martator_friendships to service_role;
+grant select on table public.profiles to service_role;
 
 -- Ensure existing accounts can be discovered by their public display name.
 insert into public.profiles (id, display_name, avatar_url)
