@@ -18,6 +18,14 @@ grant select, insert, update, delete on table public.martator_friendships to ser
 grant select on table public.profiles to service_role;
 alter table public.profiles add column if not exists banner_url text;
 
+-- Restore banners uploaded before the public-profile feature was added.
+update public.profiles p
+set banner_url = nullif(u.raw_user_meta_data->>'banner_url', '')
+from auth.users u
+where u.id = p.id
+  and (p.banner_url is null or p.banner_url = '')
+  and nullif(u.raw_user_meta_data->>'banner_url', '') is not null;
+
 -- Ensure existing accounts can be discovered by their public display name.
 insert into public.profiles (id, display_name, avatar_url)
 select u.id,
