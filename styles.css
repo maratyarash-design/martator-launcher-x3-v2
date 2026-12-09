@@ -339,3 +339,6 @@
 .public-profile-title-wrap h2{margin:5px 0 0;color:#fff;font-size:clamp(18px,4vw,25px);overflow-wrap:anywhere}
 .public-profile-foot{margin-top:22px;padding:14px 24px;border-top:1px solid #ffffff12;color:#929ab8;font-size:10px}
 @media(max-width:520px){.public-profile-banner{height:150px}.public-profile-identity{padding:0 16px;gap:12px}.public-profile-avatar-wrap{width:84px;height:84px;flex-basis:84px}.public-profile-foot{padding:13px 16px}}
+
+/* Unique MARTATOR friend ID */
+.my-friend-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin-bottom:14px;border:1px solid #8b7cff35;border-radius:10px;background:linear-gradient(110deg,#7464ff16,#4d8bff0b)}.my-friend-code>div{display:grid;gap:5px;min-width:0}.my-friend-code strong{font-size:19px;letter-spacing:1.5px;color:#c9c4ff}.my-friend-code small{font-size:10px;color:#9295ad}.my-friend-code .button{flex:0 0 auto}@media(max-width:480px){.my-friend-code{align-items:flex-start;flex-direction:column}.my-friend-code .button{width:100%}}
