@@ -16,6 +16,7 @@ alter table public.martator_friendships enable row level security;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.martator_friendships to service_role;
 grant select on table public.profiles to service_role;
+alter table public.profiles add column if not exists banner_url text;
 
 -- Ensure existing accounts can be discovered by their public display name.
 insert into public.profiles (id, display_name, avatar_url)
