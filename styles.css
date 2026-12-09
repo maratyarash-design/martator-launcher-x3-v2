@@ -366,3 +366,11 @@ body.shader-image-viewer-open{overflow:hidden}
 .friend-profile-name .presence-dot{align-self:center;flex:0 0 8px}
 .public-profile-title-wrap{min-width:0;max-width:100%}
 .public-profile-title-wrap h2{overflow-wrap:anywhere;word-break:break-word;max-width:100%;line-height:1.25}
+
+/* Public profile: shared Minecraft playtime stat */
+.public-profile-stats{display:flex;gap:12px;padding:18px 24px 8px}
+.public-profile-stat{display:flex;align-items:center;gap:12px;min-width:190px;padding:14px 16px;border:1px solid rgba(151,173,255,.16);border-radius:16px;background:linear-gradient(135deg,rgba(75,105,190,.16),rgba(120,74,190,.10))}
+.public-profile-stat-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(125,151,255,.14);font-size:24px;color:#b9c9ff}
+.public-profile-stat small{display:block;color:#9da9c9;font-size:10px;font-weight:800;letter-spacing:.11em}
+.public-profile-stat strong{display:block;margin-top:4px;color:#fff;font-size:18px;font-weight:800}
+@media(max-width:520px){.public-profile-stats{padding:14px 16px 6px}.public-profile-stat{width:100%}}
