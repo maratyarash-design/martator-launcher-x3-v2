@@ -23,7 +23,7 @@ export async function onRequestGet(context) {
     if (profileId) {
       if (!UUID.test(profileId)) return json({ error: "Профиль не найден." }, 400);
       const rows = await dbRequest(context.env,
-        "profiles?select=id,display_name,avatar_url,banner_url,last_seen_at&id=eq." + profileId + "&limit=1");
+        "profiles?select=id,display_name,avatar_url,banner_url,last_seen_at,playtime_seconds&id=eq." + profileId + "&limit=1");
       if (!rows?.length) return json({ error: "Профиль не найден." }, 404);
       const profile = rows[0];
       return json({ profile: {
@@ -31,6 +31,7 @@ export async function onRequestGet(context) {
         display_name: profile.display_name || "Игрок MARTATOR",
         avatar_url: profile.avatar_url || null,
         banner_url: profile.banner_url || null,
+        playtime_seconds: Number(profile.playtime_seconds || 0),
         is_online: isOnline(profile)
       }});
     }
@@ -83,6 +84,22 @@ export async function onRequestPost(context) {
         body: JSON.stringify({ last_seen_at: new Date().toISOString() })
       });
       return json({ success: true });
+    }
+    // Called by the desktop launcher only while a Minecraft process is running.
+    if (input.action === "game-heartbeat") {
+      const now = new Date();
+      const rows = await dbRequest(context.env,
+        "profiles?select=playtime_seconds,last_game_seen_at&id=eq." + userId + "&limit=1");
+      const previous = rows?.[0]?.last_game_seen_at ? Date.parse(rows[0].last_game_seen_at) : NaN;
+      const elapsed = Number.isFinite(previous) ? Math.floor((now.getTime() - previous) / 1000) : 0;
+      const credited = elapsed > 0 && elapsed <= 180 ? Math.min(elapsed, 90) : 0;
+      const total = Math.max(0, Number(rows?.[0]?.playtime_seconds || 0)) + credited;
+      await dbRequest(context.env, "profiles?id=eq." + userId, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ playtime_seconds: total, last_game_seen_at: now.toISOString() })
+      });
+      return json({ success: true, added_seconds: credited, playtime_seconds: total });
     }
     if (input.action === "send") {
       const targetId = String(input.targetId || "");
