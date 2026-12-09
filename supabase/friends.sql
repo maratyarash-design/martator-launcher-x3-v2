@@ -68,3 +68,8 @@ set friend_code = 'MTR-' || upper(substr(encode(gen_random_bytes(5), 'hex'), 1, 
 where friend_code is null or friend_code = '';
 alter table public.profiles alter column friend_code set default ('MTR-' || upper(substr(encode(gen_random_bytes(5), 'hex'), 1, 10)));
 create unique index if not exists profiles_friend_code_unique on public.profiles(friend_code);
+
+
+-- Player presence: updated by the authenticated MARTATOR heartbeat endpoint.
+alter table public.profiles add column if not exists last_seen_at timestamptz;
+create index if not exists profiles_last_seen_at_idx on public.profiles(last_seen_at);
