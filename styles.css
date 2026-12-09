@@ -286,3 +286,11 @@
 .download-modal-logo .logo-ring{inset:0;border-radius:22px;transform:rotate(45deg)}
 .download-modal-logo .logo-core{font-size:30px;letter-spacing:-4px;white-space:nowrap}
 .download-modal-logo .logo-core span{font-size:11px;letter-spacing:-1px}
+
+
+/* Compact circular avatar link to the personal cabinet */
+.account-avatar-link{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;border:1px solid #9b8cff99;background:linear-gradient(135deg,#7188ff,#a06bff);box-shadow:0 0 0 3px #8b7cff18,0 0 22px #8872ff30;transition:transform .2s,box-shadow .2s}
+.account-avatar-link:hover{transform:translateY(-2px);box-shadow:0 0 0 4px #8b7cff25,0 0 28px #8872ff55}
+.account-nav-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.account-nav-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:16px;font-weight:900}
+.account-nav-avatar[hidden],.account-nav-avatar-fallback[hidden]{display:none!important}
