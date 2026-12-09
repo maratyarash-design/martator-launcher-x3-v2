@@ -350,3 +350,11 @@
 .shader-image-viewer-image{display:block;max-width:100%;max-height:calc(100dvh - 82px);width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 20px 80px #000b}
 .shader-image-viewer-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;background:#171a2c;color:#fff;font-size:30px;line-height:1;cursor:pointer;z-index:2}
 body.shader-image-viewer-open{overflow:hidden}
+
+
+/* Online/offline indicator beside player names */
+.presence-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-left:8px;border-radius:50%;vertical-align:middle;box-shadow:0 0 0 2px #090c19}
+.presence-dot.is-online{background:#35dc87;box-shadow:0 0 9px #35dc8799,0 0 0 2px #090c19}
+.presence-dot.is-offline{background:#73798b;box-shadow:0 0 0 2px #090c19}
+.friend-profile-name{display:inline-flex;align-items:center;width:auto;max-width:100%}
+.public-profile-title-wrap h2{display:flex;align-items:center;gap:0;flex-wrap:wrap}
