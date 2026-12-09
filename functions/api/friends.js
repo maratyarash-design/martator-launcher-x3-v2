@@ -1,0 +1,107 @@
+import { authenticate, dbRequest, json } from "../_shared/admin.js";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const query = values => new URLSearchParams(values).toString();
+
+async function profilesFor(env, ids) {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (!unique.length) return {};
+  const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url&id=in.(" + unique.join(",") + ")");
+  return Object.fromEntries((rows || []).map(p => [p.id, p]));
+}
+
+export async function onRequestGet(context) {
+  const auth = await authenticate(context);
+  if (auth.response) return auth.response;
+  if (!context.env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: "Сервер друзей не настроен." }, 503);
+  try {
+    const userId = auth.user.id;
+    const url = new URL(context.request.url);
+    const term = (url.searchParams.get("q") || "").trim().slice(0, 60);
+    const edges = await dbRequest(context.env,
+      "martator_friendships?select=id,requester_id,addressee_id,status,created_at&or=(requester_id.eq." +
+      userId + ",addressee_id.eq." + userId + ")&order=created_at.desc");
+    const relatedIds = (edges || []).flatMap(e => [e.requester_id, e.addressee_id]);
+    const searchRows = term.length >= 2
+      ? await dbRequest(context.env, "profiles?" + query({
+          select: "id,display_name,avatar_url",
+          display_name: "ilike.*" + term.replace(/[,*()]/g, " ") + "*",
+          id: "neq." + userId,
+          order: "display_name.asc",
+          limit: "12"
+        }))
+      : [];
+    const searchIds = (searchRows || []).map(p => p.id);
+    const profiles = await profilesFor(context.env, [...relatedIds, ...searchIds]);
+    const mapped = (edges || []).map(e => ({
+      id: e.id, status: e.status, createdAt: e.created_at,
+      user: profiles[e.requester_id === userId ? e.addressee_id : e.requester_id] || null,
+      direction: e.requester_id === userId ? "outgoing" : "incoming"
+    })).filter(e => e.user);
+    const friends = mapped.filter(e => e.status === "accepted");
+    const incoming = mapped.filter(e => e.status === "pending" && e.direction === "incoming");
+    const outgoing = mapped.filter(e => e.status === "pending" && e.direction === "outgoing");
+    const linked = new Set((edges || []).flatMap(e => [e.requester_id, e.addressee_id]));
+    const search = (searchRows || []).map(p => ({
+      ...p, relation: linked.has(p.id)
+        ? (mapped.find(e => e.user?.id === p.id)?.status === "accepted" ? "friend" : "pending")
+        : "none"
+    }));
+    return json({ friends, incoming, outgoing, search });
+  } catch (error) {
+    return json({ error: error.message || "Не удалось загрузить друзей." }, 500);
+  }
+}
+
+export async function onRequestPost(context) {
+  const auth = await authenticate(context);
+  if (auth.response) return auth.response;
+  if (!context.env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: "Сервер друзей не настроен." }, 503);
+  let input;
+  try { input = await context.request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
+  const userId = auth.user.id;
+  try {
+    if (input.action === "send") {
+      const targetId = String(input.targetId || "");
+      if (!UUID.test(targetId) || targetId === userId) return json({ error: "Выбери корректный аккаунт." }, 400);
+      const target = await dbRequest(context.env, "profiles?select=id&id=eq." + targetId + "&limit=1");
+      if (!target?.length) return json({ error: "Пользователь не найден." }, 404);
+      const existing = await dbRequest(context.env,
+        "martator_friendships?select=id,status,requester_id,addressee_id&or=(and(requester_id.eq." +
+        userId + ",addressee_id.eq." + targetId + "),and(requester_id.eq." + targetId + ",addressee_id.eq." + userId + "))&limit=1");
+      if (existing?.length) {
+        if (existing[0].status === "accepted") return json({ error: "Вы уже друзья." }, 409);
+        if (existing[0].requester_id === userId) return json({ error: "Заявка уже отправлена." }, 409);
+        return json({ error: "Этот пользователь уже отправил тебе заявку. Прими её во входящих." }, 409);
+      }
+      const created = await dbRequest(context.env, "martator_friendships", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ requester_id: userId, addressee_id: targetId, status: "pending" })
+      });
+      return json({ success: true, request: created?.[0] || null });
+    }
+    const edgeId = String(input.id || "");
+    if (!UUID.test(edgeId)) return json({ error: "Заявка не найдена." }, 400);
+    if (input.action === "accept") {
+      const updated = await dbRequest(context.env,
+        "martator_friendships?id=eq." + edgeId + "&addressee_id=eq." + userId + "&status=eq.pending",
+        { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "accepted" }) });
+      if (!updated?.length) return json({ error: "Заявка не найдена или уже обработана." }, 404);
+      return json({ success: true });
+    }
+    if (input.action === "decline" || input.action === "remove") {
+      const filter = input.action === "decline"
+        ? "id=eq." + edgeId + "&addressee_id=eq." + userId + "&status=eq.pending"
+        : "id=eq." + edgeId + "&or=(requester_id.eq." + userId + ",addressee_id.eq." + userId + ")";
+      const removed = await dbRequest(context.env, "martator_friendships?" + filter, {
+        method: "DELETE", headers: { Prefer: "return=representation" }
+      });
+      if (!removed?.length) return json({ error: "Запись не найдена." }, 404);
+      return json({ success: true });
+    }
+    return json({ error: "Неизвестное действие." }, 400);
+  } catch (error) {
+    return json({ error: error.message || "Не удалось выполнить действие." }, 500);
+  }
+}
