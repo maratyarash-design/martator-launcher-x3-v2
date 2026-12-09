@@ -81,11 +81,18 @@ export async function onRequestPost(context) {
         p_amount: credited.toFixed(2),
         p_currency: "643",
         p_key_hash: keyHash,
-        p_key_plaintext: key,
-        p_payment_method: params.get("notification_type") === "card-incoming" ? "Банковская карта" : "ЮMoney"
+        p_key_plaintext: key
       })
     });
     if (result?.status === "paid" || result?.status === "already_paid") {
+      const paymentMethod = params.get("notification_type") === "card-incoming" ? "Банковская карта" : "ЮMoney";
+      await dbRequest(env,
+        "martator_payment_orders?label=eq." + encodeURIComponent(orderLabel),
+        {
+          method: "PATCH",
+          body: JSON.stringify({ payment_method: paymentMethod })
+        }
+      );
       return new Response("OK", { status: 200 });
     }
     return json({ error: "Order was not completed." }, 409);
