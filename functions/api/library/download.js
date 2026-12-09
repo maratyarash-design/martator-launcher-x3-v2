@@ -26,8 +26,6 @@ export async function onRequestGet({ request }) {
   }
 
   try {
-    // Follow only a small number of redirects, re-validating every destination.
-    // This prevents the endpoint becoming an open proxy/SSRF primitive.
     let upstream;
     for (let hop = 0; hop <= 3; hop++) {
       upstream = await fetch(source.toString(), {
@@ -55,19 +53,19 @@ export async function onRequestGet({ request }) {
     }
 
     const safeName = requestedName
-      .replace(/[\\u0000-\\u001f"]/g, "_")
+      .replace(/[\u0000-\u001f"]/g, "_")
       .replaceAll("/", "_")
-      .replaceAll("\\\\", "_")
+      .replaceAll("\\", "_")
       .slice(0, 180) || "modrinth-file";
     const encodedName = encodeURIComponent(safeName);
 
     const headers = new Headers();
     headers.set("Content-Type", "application/octet-stream");
-    headers.set("Content-Disposition", `attachment; filename="download"; filename*=UTF-8''${encodedName}`);
+    headers.set("Content-Disposition", "attachment; filename=\"download\"; filename*=UTF-8''" + encodedName);
     headers.set("Cache-Control", "public, max-age=3600");
     headers.set("X-Content-Type-Options", "nosniff");
     const length = upstream.headers.get("Content-Length");
-    if (length && /^\\d+$/.test(length)) headers.set("Content-Length", length);
+    if (length && /^\d+$/.test(length)) headers.set("Content-Length", length);
 
     return new Response(upstream.body, { status: 200, headers });
   } catch {
