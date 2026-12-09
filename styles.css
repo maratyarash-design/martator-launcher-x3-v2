@@ -342,3 +342,10 @@
 
 /* Unique MARTATOR friend ID */
 .my-friend-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin-bottom:14px;border:1px solid #8b7cff35;border-radius:10px;background:linear-gradient(110deg,#7464ff16,#4d8bff0b)}.my-friend-code>div{display:grid;gap:5px;min-width:0}.my-friend-code strong{font-size:19px;letter-spacing:1.5px;color:#c9c4ff}.my-friend-code small{font-size:10px;color:#9295ad}.my-friend-code .button{flex:0 0 auto}@media(max-width:480px){.my-friend-code{align-items:flex-start;flex-direction:column}.my-friend-code .button{width:100%}}
+
+/* Fullscreen shader image viewer with reliable close controls */
+.shader-image-viewer{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:56px 14px 18px;background:rgba(3,5,14,.96);backdrop-filter:blur(14px)}
+.shader-image-viewer[hidden]{display:none!important}
+.shader-image-viewer-image{display:block;max-width:100%;max-height:calc(100dvh - 82px);width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 20px 80px #000b}
+.shader-image-viewer-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;background:#171a2c;color:#fff;font-size:30px;line-height:1;cursor:pointer;z-index:2}
+body.shader-image-viewer-open{overflow:hidden}
