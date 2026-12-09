@@ -3,10 +3,12 @@ import { authenticate, dbRequest, json } from "../_shared/admin.js";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const query = values => new URLSearchParams(values).toString();
 
+const isOnline = profile => !!profile?.last_seen_at && Date.now() - Date.parse(profile.last_seen_at) <= 120000;
+
 async function profilesFor(env, ids) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return {};
-  const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url&id=in.(" + unique.join(",") + ")");
+  const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url,last_seen_at&id=in.(" + unique.join(",") + ")");
   return Object.fromEntries((rows || []).map(p => [p.id, p]));
 }
 
@@ -21,14 +23,15 @@ export async function onRequestGet(context) {
     if (profileId) {
       if (!UUID.test(profileId)) return json({ error: "Профиль не найден." }, 400);
       const rows = await dbRequest(context.env,
-        "profiles?select=id,display_name,avatar_url,banner_url&id=eq." + profileId + "&limit=1");
+        "profiles?select=id,display_name,avatar_url,banner_url,last_seen_at&id=eq." + profileId + "&limit=1");
       if (!rows?.length) return json({ error: "Профиль не найден." }, 404);
       const profile = rows[0];
       return json({ profile: {
         id: profile.id,
         display_name: profile.display_name || "Игрок MARTATOR",
         avatar_url: profile.avatar_url || null,
-        banner_url: profile.banner_url || null
+        banner_url: profile.banner_url || null,
+        is_online: isOnline(profile)
       }});
     }
     const code = (url.searchParams.get("code") || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
@@ -38,9 +41,9 @@ export async function onRequestGet(context) {
       userId + ",addressee_id.eq." + userId + ")&order=created_at.desc");
     const relatedIds = (edges || []).flatMap(e => [e.requester_id, e.addressee_id]);
     const searchRows = code
-      ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code", friend_code: "eq." + code, id: "neq." + userId, limit: "1" }))
+      ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code,last_seen_at", friend_code: "eq." + code, id: "neq." + userId, limit: "1" }))
       : term.length >= 2
-        ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code", display_name: "ilike.*" + term.replace(/[,*()]/g, " ") + "*", id: "neq." + userId, order: "display_name.asc", limit: "12" }))
+        ? await dbRequest(context.env, "profiles?" + query({ select: "id,display_name,avatar_url,friend_code,last_seen_at", display_name: "ilike.*" + term.replace(/[,*()]/g, " ") + "*", id: "neq." + userId, order: "display_name.asc", limit: "12" }))
         : [];
     const searchIds = (searchRows || []).map(p => p.id);
     const profiles = await profilesFor(context.env, [...relatedIds, ...searchIds]);
@@ -54,7 +57,7 @@ export async function onRequestGet(context) {
     const outgoing = mapped.filter(e => e.status === "pending" && e.direction === "outgoing");
     const linked = new Set((edges || []).flatMap(e => [e.requester_id, e.addressee_id]));
     const search = (searchRows || []).map(p => ({
-      ...p, relation: linked.has(p.id)
+      ...p, is_online: isOnline(p), relation: linked.has(p.id)
         ? (mapped.find(e => e.user?.id === p.id)?.status === "accepted" ? "friend" : "pending")
         : "none"
     }));
@@ -73,6 +76,14 @@ export async function onRequestPost(context) {
   try { input = await context.request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
   const userId = auth.user.id;
   try {
+    if (input.action === "heartbeat") {
+      await dbRequest(context.env, "profiles?id=eq." + userId, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ last_seen_at: new Date().toISOString() })
+      });
+      return json({ success: true });
+    }
     if (input.action === "send") {
       const targetId = String(input.targetId || "");
       if (!UUID.test(targetId) || targetId === userId) return json({ error: "Выбери корректный аккаунт." }, 400);
