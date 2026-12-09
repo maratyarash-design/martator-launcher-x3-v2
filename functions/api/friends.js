@@ -9,7 +9,7 @@ async function profilesFor(env, ids) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return {};
   const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url,last_seen_at&id=in.(" + unique.join(",") + ")");
-  return Object.fromEntries((rows || []).map(p => [p.id, p]));
+  return Object.fromEntries((rows || []).map(p => [p.id, { ...p, is_online: isOnline(p) }]));
 }
 
 export async function onRequestGet(context) {
