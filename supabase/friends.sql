@@ -59,3 +59,12 @@ drop trigger if exists martator_create_profile_after_signup on auth.users;
 create trigger martator_create_profile_after_signup
 after insert on auth.users
 for each row execute procedure public.martator_create_profile_for_new_user();
+
+ 
+-- Unique public MARTATOR IDs for friend requests (safe to share; not an auth UUID).
+alter table public.profiles add column if not exists friend_code text;
+update public.profiles
+set friend_code = 'MTR-' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 8))
+where friend_code is null or friend_code = '';
+alter table public.profiles alter column friend_code set default ('MTR-' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 8)));
+create unique index if not exists profiles_friend_code_unique on public.profiles(friend_code);
