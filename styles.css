@@ -358,3 +358,11 @@ body.shader-image-viewer-open{overflow:hidden}
 .presence-dot.is-offline{background:#73798b;box-shadow:0 0 0 2px #090c19}
 .friend-profile-name{display:inline-flex;align-items:center;width:auto;max-width:100%}
 .public-profile-title-wrap h2{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+
+
+/* Keep long player names fully readable next to their presence dot. */
+.friend-info{flex:1 1 120px;min-width:0;max-width:100%}
+.friend-name.friend-profile-name{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.45;text-align:left;max-width:100%}
+.friend-profile-name .presence-dot{align-self:center;flex:0 0 8px}
+.public-profile-title-wrap{min-width:0;max-width:100%}
+.public-profile-title-wrap h2{overflow-wrap:anywhere;word-break:break-word;max-width:100%;line-height:1.25}
