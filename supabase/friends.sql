@@ -1,0 +1,47 @@
+-- MARTATOR Friends: run this once in Supabase SQL Editor.
+create table if not exists public.martator_friendships (
+  id uuid primary key default gen_random_uuid(),
+  requester_id uuid not null references auth.users(id) on delete cascade,
+  addressee_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  constraint martator_friendships_not_self check (requester_id <> addressee_id),
+  constraint martator_friendships_unique_direction unique (requester_id, addressee_id)
+);
+create index if not exists martator_friendships_requester_idx on public.martator_friendships(requester_id, status);
+create index if not exists martator_friendships_addressee_idx on public.martator_friendships(addressee_id, status);
+alter table public.martator_friendships enable row level security;
+
+-- Ensure existing accounts can be discovered by their public display name.
+insert into public.profiles (id, display_name, avatar_url)
+select u.id,
+       coalesce(nullif(u.raw_user_meta_data->>'display_name',''),
+                nullif(u.raw_user_meta_data->>'full_name',''),
+                split_part(coalesce(u.email,''),'@',1),
+                'Игрок'),
+       nullif(u.raw_user_meta_data->>'avatar_url','')
+from auth.users u
+on conflict (id) do nothing;
+
+-- Create a public profile row for new accounts, without exposing email addresses.
+create or replace function public.martator_create_profile_for_new_user()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, display_name, avatar_url)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data->>'display_name',''),
+             nullif(new.raw_user_meta_data->>'full_name',''),
+             split_part(coalesce(new.email,''),'@',1),
+             'Игрок'),
+    nullif(new.raw_user_meta_data->>'avatar_url','')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists martator_create_profile_after_signup on auth.users;
+create trigger martator_create_profile_after_signup
+after insert on auth.users
+for each row execute procedure public.martator_create_profile_for_new_user();
