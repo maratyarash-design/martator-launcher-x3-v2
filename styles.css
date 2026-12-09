@@ -295,3 +295,25 @@
 .account-avatar-link>.account-nav-avatar{display:block!important;position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;aspect-ratio:1/1!important}
 .account-avatar-link>.account-nav-avatar-fallback{display:grid;place-items:center;position:absolute;inset:0;width:100%;height:100%;color:#fff;font-size:16px;font-weight:900;line-height:1}
 .account-avatar-link>.account-nav-avatar[hidden],.account-avatar-link>.account-nav-avatar-fallback[hidden]{display:none!important}
+
+
+/* Friends tab */
+.friends-search-card,.friends-group{padding:18px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff04}
+.friends-search-form{display:flex;gap:10px;align-items:center}
+.friends-search-form input{flex:1;min-width:0;width:100%}
+.friends-search-form .button{white-space:nowrap}
+.friends-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.friends-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:800;margin-bottom:12px}
+.friends-all{margin-top:14px}
+.friends-list{display:grid;gap:8px}
+.friend-row{display:flex;align-items:center;gap:11px;min-width:0;padding:10px;border:1px solid #ffffff12;border-radius:10px;background:#090c19}
+.friend-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#7188ff,#a06bff);font-size:13px;font-weight:900;color:#fff}
+.friend-avatar img{width:100%;height:100%;object-fit:cover}
+.friend-info{flex:1;min-width:0}
+.friend-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.friend-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.friend-actions .button{padding:9px 11px;font-size:9px;gap:4px}
+.friend-actions .button:disabled{opacity:.55;cursor:default;transform:none}
+.friend-pending{font-size:9px;color:#b8adff}
+.friends-empty{padding:14px;color:#9295ad;font-size:10px;line-height:1.7;border:1px dashed #ffffff18;border-radius:9px}
+@media(max-width:650px){.friends-columns{grid-template-columns:1fr}.friends-search-form{align-items:stretch}.friends-search-form .button{padding:12px}.friend-row{flex-wrap:wrap}.friend-actions{margin-left:auto}}
