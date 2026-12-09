@@ -40,7 +40,10 @@ export async function onRequestPost(context) {
   }
 
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 16384) return json({ error: "Notification is too large." }, 413);
     const raw = await request.text();
+    if (raw.length > 16384) return json({ error: "Notification is too large." }, 413);
     const params = new URLSearchParams(raw);
     // ЮMoney's "Протестировать" ping may be completely empty; acknowledge it without processing.
     if (!params.get("operation_id") && !params.get("label") && !params.get("sign")) {
