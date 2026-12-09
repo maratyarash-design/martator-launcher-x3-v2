@@ -309,6 +309,17 @@ function createModrinthCard(project,kind=libraryKind){
  const show=document.createElement('button');show.type='button';show.className='button secondary';show.textContent='Файлы и версии';const files=document.createElement('div');files.className='library-version-list';files.hidden=true;show.addEventListener('click',()=>{if(files.hidden){files.hidden=false;show.textContent='Скрыть версии';if(!files.dataset.loaded)loadModrinthVersions(project,files,kind);}else{files.hidden=true;show.textContent='Файлы и версии';}});
  actions.append(page,show);card.append(top,desc,meta,actions);if(preview)card.append(preview);card.append(files);return card;
 }
+function openShaderImage(src,alt){
+ let overlay=document.getElementById('shaderImageViewer');
+ if(!overlay){overlay=document.createElement('div');overlay.id='shaderImageViewer';overlay.className='shader-image-viewer';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Просмотр изображения шейдера');
+ const close=document.createElement('button');close.type='button';close.className='shader-image-viewer-close';close.setAttribute('aria-label','Закрыть просмотр');close.textContent='×';
+ const image=document.createElement('img');image.className='shader-image-viewer-image';image.alt='';
+ overlay.append(close,image);document.body.append(overlay);
+ const hide=()=>{overlay.hidden=true;document.body.classList.remove('shader-image-viewer-open');};
+ close.addEventListener('click',hide);overlay.addEventListener('click',event=>{if(event.target===overlay)hide();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)hide();});
+ }
+ const image=overlay.querySelector('img');image.src=src;image.alt=alt||'Изображение шейдера';overlay.hidden=false;document.body.classList.add('shader-image-viewer-open');
+}
 async function loadModrinthGallery(project,host){
  host.dataset.loaded='1';host.textContent='Загружаем изображения шейдера…';
  try{
@@ -317,7 +328,7 @@ async function loadModrinthGallery(project,host){
   const details=await response.json(),gallery=Array.isArray(details.gallery)?details.gallery:[];
   host.replaceChildren();
   if(!gallery.length){const empty=document.createElement('p');empty.className='library-shader-empty';empty.textContent='Автор пока не добавил изображения для предпросмотра.';host.append(empty);return;}
-  gallery.forEach(item=>{if(!item.url)return;const figure=document.createElement('figure');figure.className='library-shader-shot';const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';const img=document.createElement('img');img.src=item.url;img.alt=item.title||('Скриншот '+(project.title||'шейдера'));img.loading='lazy';link.append(img);figure.append(link);if(item.title||item.description){const caption=document.createElement('figcaption');caption.textContent=item.title||item.description;figure.append(caption);}host.append(figure);});
+  gallery.forEach(item=>{if(!item.url)return;const figure=document.createElement('figure');figure.className='library-shader-shot';const link=document.createElement('a');link.href=item.url;link.setAttribute('aria-label','Открыть изображение крупно');const img=document.createElement('img');img.src=item.url;img.alt=item.title||('Скриншот '+(project.title||'шейдера'));img.loading='lazy';link.append(img);link.addEventListener('click',event=>{event.preventDefault();openShaderImage(item.url,img.alt);});figure.append(link);if(item.title||item.description){const caption=document.createElement('figcaption');caption.textContent=item.title||item.description;figure.append(caption);}host.append(figure);});
  }catch(error){host.textContent=error.message||'Не удалось загрузить изображения шейдера.';}
 }
 async function loadModrinthVersions(project,host,kind=libraryKind){
