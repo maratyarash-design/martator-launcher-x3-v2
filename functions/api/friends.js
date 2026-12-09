@@ -17,6 +17,20 @@ export async function onRequestGet(context) {
   try {
     const userId = auth.user.id;
     const url = new URL(context.request.url);
+    const profileId = url.searchParams.get("profile") || "";
+    if (profileId) {
+      if (!UUID.test(profileId)) return json({ error: "Профиль не найден." }, 400);
+      const rows = await dbRequest(context.env,
+        "profiles?select=id,display_name,avatar_url,banner_url&id=eq." + profileId + "&limit=1");
+      if (!rows?.length) return json({ error: "Профиль не найден." }, 404);
+      const profile = rows[0];
+      return json({ profile: {
+        id: profile.id,
+        display_name: profile.display_name || "Игрок MARTATOR",
+        avatar_url: profile.avatar_url || null,
+        banner_url: profile.banner_url || null
+      }});
+    }
     const term = (url.searchParams.get("q") || "").trim().slice(0, 60);
     const edges = await dbRequest(context.env,
       "martator_friendships?select=id,requester_id,addressee_id,status,created_at&or=(requester_id.eq." +
