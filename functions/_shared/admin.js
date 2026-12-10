@@ -13,7 +13,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 export { json };
 
 function supabaseBaseUrl(value) {
-  return String(value || "").replace(/\\/+$/, "").replace(/\\/rest\\/v1$/i, "");
+  return String(value || "").replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
 }
 
 export async function authenticate(context) {
@@ -30,7 +30,7 @@ export async function authenticate(context) {
 
   let response;
   try {
-    response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
+    response = await fetch(supabaseBaseUrl(env.SUPABASE_URL) + "/auth/v1/user", {
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
       signal: AbortSignal.timeout(8000)
     });
@@ -59,7 +59,7 @@ export async function requireOwner(context) {
 }
 
 export async function dbRequest(env, path, options = {}) {
-  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const base = supabaseBaseUrl(env.SUPABASE_URL);
   let response;
   try {
     response = await fetch(base + "/rest/v1/" + path, {
