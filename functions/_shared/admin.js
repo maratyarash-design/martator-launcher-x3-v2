@@ -12,6 +12,10 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 export { json };
 
+function supabaseBaseUrl(value) {
+  return String(value || "").replace(/\\/+$/, "").replace(/\\/rest\\/v1$/i, "");
+}
+
 export async function authenticate(context) {
   const { env, request } = context;
   const authorization = request.headers.get("Authorization") || "";
