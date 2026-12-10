@@ -18,17 +18,21 @@ export async function onRequestGet(context) {
         "&order=created_at.desc"
     );
     const now = Date.now();
-    const licenses = (rows || []).map((row) => ({
-      id: row.id,
-      plan: row.plan,
-      status: row.status,
-      expiresAt: row.expires_at,
-      createdAt: row.created_at,
-      valid:
-        row.status === "active" &&
-        Object.prototype.hasOwnProperty.call(PLAN_RANK, row.plan) &&
-        (!row.expires_at || Date.parse(row.expires_at) > now)
-    }));
+    const licenses = (rows || []).map((row) => {
+      // Keep older ULTRA purchases working as PRO without exposing ULTRA as a current plan.
+      const plan = row.plan === "ULTRA" ? "PRO" : row.plan;
+      return {
+        id: row.id,
+        plan,
+        status: row.status,
+        expiresAt: row.expires_at,
+        createdAt: row.created_at,
+        valid:
+          row.status === "active" &&
+          Object.prototype.hasOwnProperty.call(PLAN_RANK, plan) &&
+          (!row.expires_at || Date.parse(row.expires_at) > now)
+      };
+    });
     const active = licenses
       .filter((item) => item.valid)
       .sort((a, b) => PLAN_RANK[b.plan] - PLAN_RANK[a.plan])[0] || null;
