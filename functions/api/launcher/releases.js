@@ -33,7 +33,7 @@ export async function onRequestGet(context) {
     );
     if (!releaseResponse.ok) return json({ error: "Release service unavailable", status: releaseResponse.status }, 502);
     const release = await releaseResponse.json();
-    if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+/.test(release.tag_name || "")) {
+    if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name || "")) {
       return json({ error: "No stable launcher release is available" }, 404);
     }
     const assets = Array.isArray(release.assets) ? release.assets : [];
