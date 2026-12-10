@@ -1,6 +1,7 @@
 import { authenticate, dbRequest, json } from "../../_shared/admin.js";
 
-const PLAN_RANK = { FREE: 1, PRO: 2, LIFETIME: 3 };
+// Higher rank wins when an account owns multiple valid licenses.
+const PLAN_RANK = { FREE: 1, START: 2, PRO: 3, LIFETIME: 4 };
 
 export async function onRequestGet(context) {
   const auth = await authenticate(context);
