@@ -66,7 +66,7 @@ begin
     v_order.user_id,
     v_order.plan,
     'active',
-    case when v_order.plan = 'START' then now() + interval '30 days' when v_order.plan = 'PRO' then now() + interval '30 days' else null end
+    case when v_order.plan = 'START' then now() + interval '30 days' when v_order.plan = 'PRO' then now() + interval '150 days' else null end
   );
 
   update public.martator_payment_orders
@@ -119,7 +119,7 @@ begin
   insert into public.martator_licenses (key_hash, user_id, plan, status, expires_at)
   values (p_key_hash, v_order.user_id, v_order.plan, 'active',
     case when v_order.plan = 'START' then now() + interval '30 days'
-         when v_order.plan = 'PRO' then now() + interval '30 days' else null end);
+         when v_order.plan = 'PRO' then now() + interval '150 days' else null end);
   update public.martator_payment_orders set status='paid', operation_id=p_operation_id,
     paid_amount=p_amount, currency=p_currency, license_key=p_key_plaintext, paid_at=now()
     where id=v_order.id;
