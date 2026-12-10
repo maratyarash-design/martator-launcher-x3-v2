@@ -10,27 +10,32 @@ export async function onRequestGet(context) {
   try {
     const rows = await dbRequest(context.env, "martator_licenses?select=id,plan,status,created_at,expires_at,license_key&user_id=eq." + auth.user.id + "&order=created_at.desc");
     const orders = await dbRequest(context.env, "martator_payment_orders?select=plan,status,license_key,created_at,paid_at&user_id=eq." + auth.user.id + "&status=eq.paid&order=paid_at.desc");
-    const licenses = (rows || []).map(row => ({
-      id: row.id,
-      plan: row.plan,
-      status: row.status,
-      createdAt: row.created_at,
-      expiresAt: row.expires_at,
-      devices: DEVICE_LIMITS[row.plan] ?? null
-    }));
-    const keys = (rows || []).filter(row => row.license_key).map(row => ({
-      key: row.license_key, plan: row.plan, status: row.status,
-      createdAt: row.created_at, expiresAt: row.expires_at,
-      devices: DEVICE_LIMITS[row.plan] ?? null
-    }));
+    const licenses = (rows || []).map(row => {
+      // Legacy ULTRA records remain usable as PRO, but ULTRA is no longer offered.
+      const plan = row.plan === "ULTRA" ? "PRO" : row.plan;
+      return {
+        id: row.id, plan, status: row.status,
+        createdAt: row.created_at, expiresAt: row.expires_at,
+        devices: DEVICE_LIMITS[plan] ?? null
+      };
+    });
+    const keys = (rows || []).filter(row => row.license_key).map(row => {
+      const plan = row.plan === "ULTRA" ? "PRO" : row.plan;
+      return {
+        key: row.license_key, plan, status: row.status,
+        createdAt: row.created_at, expiresAt: row.expires_at,
+        devices: DEVICE_LIMITS[plan] ?? null
+      };
+    });
     for (const order of orders || []) {
       if (!order.license_key) continue;
       const paidAt = order.paid_at || order.created_at;
-      const matching = licenses.filter(item => item.plan === order.plan)
+      const plan = order.plan === "ULTRA" ? "PRO" : order.plan;
+      const matching = licenses.filter(item => item.plan === plan)
         .sort((a, b) => Math.abs(Date.parse(a.createdAt) - Date.parse(paidAt)) - Math.abs(Date.parse(b.createdAt) - Date.parse(paidAt)))[0];
-      keys.push({ key: order.license_key, plan: order.plan, status: matching?.status || "active",
+      keys.push({ key: order.license_key, plan, status: matching?.status || "active",
         createdAt: paidAt, expiresAt: matching?.expiresAt || null,
-        devices: DEVICE_LIMITS[order.plan] ?? null });
+        devices: DEVICE_LIMITS[plan] ?? null });
     }
     return json({ licenses, keys });
   } catch (error) {
