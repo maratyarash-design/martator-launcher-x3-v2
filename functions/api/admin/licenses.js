@@ -1,7 +1,7 @@
 import { requireOwner, dbRequest, json, sha256 } from "../../_shared/admin.js";
 
-const PLANS = new Set(["FREE", "PRO", "LIFETIME"]);
-const DURATION_DAYS = { FREE: null, PRO: 30, LIFETIME: null };
+const PLANS = new Set(["FREE", "START", "PRO", "LIFETIME"]);
+const DURATION_DAYS = { FREE: null, START: 30, PRO: 150, LIFETIME: null };
 
 function createKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
