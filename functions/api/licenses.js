@@ -1,7 +1,7 @@
 import { authenticate, dbRequest, json, sha256 } from "../_shared/admin.js";
 
 // All paid plans unlock the same launcher feature set and device allowance.
-const DEVICE_LIMITS = { FREE: 1, START: 2, PRO: 2, LIFETIME: 2 };
+const DEVICE_LIMITS = { FREE: 1, START: 2, PRO: 2, LIFETIME: null };
 
 export async function onRequestGet(context) {
   const auth = await authenticate(context);
