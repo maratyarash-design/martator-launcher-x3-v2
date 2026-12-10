@@ -19,6 +19,7 @@ export async function onRequestGet(context) {
       status: "Оплачено"
     }));
     const payments = (rows || []).map(order => ({
+      plan: order.plan,
       amount_minor: Math.round(Number(order.paid_amount ?? order.amount_rub) * 100),
       currency: order.currency === "643" ? "RUB" : (order.currency || "RUB"),
       created_at: order.paid_at || order.created_at,
