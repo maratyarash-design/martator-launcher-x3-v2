@@ -183,6 +183,93 @@ window.addEventListener('load',async()=>{
   const openPublicProfile=async userId=>{const modal=$('publicProfileModal');if(!modal||!userId)return;modal.hidden=false;document.body.classList.add('public-profile-open');const title=$('publicProfileName');if(title)title.textContent='Загружаем профиль…';const banner=$('publicProfileBanner');if(banner)banner.style.backgroundImage='linear-gradient(110deg,#202a50,#29234d,#142b43)';const avatar=$('publicProfileAvatar');if(avatar){avatar.hidden=true;avatar.removeAttribute('src');}const fallback=$('publicProfileFallback');if(fallback){fallback.hidden=true;fallback.textContent='М';}try{const data=await api('/api/friends?profile='+encodeURIComponent(userId));const p=data.profile;if(!p)throw new Error('Профиль не найден.');if(title){title.replaceChildren(document.createTextNode(p.display_name||'Игрок MARTATOR'));addPresenceDot(title,!!p.is_online);}const playtime=$('publicProfilePlaytime');if(playtime){const seconds=Math.max(0,Number(p.playtime_seconds||0));const hours=Math.floor(seconds/3600);const minutes=Math.floor((seconds%3600)/60);playtime.textContent=hours+' ч '+minutes+' мин';}if(banner)banner.style.backgroundImage=p.banner_url?'linear-gradient(0deg,#080a18a8,#080a1840),url("'+p.banner_url+'")':'linear-gradient(110deg,#202a50 0%,#29234d 48%,#142b43 100%)';if(p.avatar_url&&avatar){avatar.hidden=true;avatar.onload=()=>{avatar.hidden=false;if(fallback)fallback.hidden=true;};avatar.onerror=()=>{avatar.hidden=true;if(fallback){fallback.textContent=(p.display_name||'И').trim().charAt(0).toUpperCase();fallback.hidden=false;}};avatar.src=p.avatar_url;}else if(fallback){fallback.textContent=(p.display_name||'И').trim().charAt(0).toUpperCase();fallback.hidden=false;}}catch(err){if(title)title.textContent=err.message||'Не удалось загрузить профиль.';}};const closePublicProfile=()=>{const modal=$('publicProfileModal');if(modal)modal.hidden=true;document.body.classList.remove('public-profile-open');};$('publicProfileClose')?.addEventListener('click',closePublicProfile);$('publicProfileModal')?.addEventListener('click',e=>{if(e.target===$('publicProfileModal'))closePublicProfile();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePublicProfile();});['friendSearchResults','friendIncomingList','friendOutgoingList','friendsList'].forEach(id=>$(id)?.addEventListener('click',async e=>{const profileButton=e.target.closest('[data-open-public-profile]');if(profileButton){openPublicProfile(profileButton.dataset.openPublicProfile);return;}const btn=e.target.closest('[data-friend-action]');if(!btn||btn.disabled)return;btn.disabled=true;try{const body={action:btn.dataset.friendAction};if(btn.dataset.friendTarget)body.targetId=btn.dataset.friendTarget;else body.id=btn.dataset.friendId;await api('/api/friends',{method:'POST',body:JSON.stringify(body)});friendMessage(body.action==='send'?'Заявка в друзья отправлена.':body.action==='accept'?'Заявка принята.':'Изменения сохранены.');await loadFriends($('friendSearch')?.value.trim()||'');}catch(err){friendMessage(err.message||'Не удалось выполнить действие.',true);btn.disabled=false;}}));
 
 
+  let activeGameSession = null;
+  const loadGameInvites = async () => {
+    const data = await api('/api/game-invites');
+    activeGameSession = data.ownSession || null;
+    const friendsHost = $('friendsList');
+    if (friendsHost) {
+      friendsHost.querySelectorAll('[data-game-invite]').forEach(node => node.remove());
+      if (activeGameSession) friendsHost.querySelectorAll('.friend-row').forEach(row => {
+        const removeButton = row.querySelector('[data-friend-action="remove"]');
+        const friendId = removeButton?.dataset.friendId;
+        if (!friendId) return;
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'button primary';
+        button.textContent = 'Пригласить в мир';
+        button.dataset.gameInvite = friendId;
+        row.querySelector('.friend-actions')?.prepend(button);
+      });
+    }
+    const host = $('gameInvitesList');
+    if (host) {
+      host.replaceChildren();
+      if (!(data.invites || []).length) {
+        const empty = document.createElement('div');
+        empty.className = 'friends-empty';
+        empty.textContent = 'Новых приглашений пока нет.';
+        host.append(empty);
+      } else (data.invites || []).forEach(invite => {
+        const row = document.createElement('div'); row.className = 'friend-row';
+        const info = document.createElement('div'); info.className = 'friend-info';
+        const name = document.createElement('strong');
+        name.textContent = (invite.sender?.display_name || 'Друг') + ' приглашает в свой мир';
+        const detail = document.createElement('small');
+        detail.textContent = 'Minecraft ' + invite.session.minecraft_version + ' · ' + invite.session.loader;
+        info.append(name, detail);
+        const actions = document.createElement('div'); actions.className = 'friend-actions';
+        const accept = document.createElement('button'); accept.type = 'button';
+        accept.className = 'button primary'; accept.textContent = 'Принять';
+        accept.dataset.gameInviteAction = 'accept'; accept.dataset.inviteId = invite.id;
+        const decline = document.createElement('button'); decline.type = 'button';
+        decline.className = 'button secondary'; decline.textContent = 'Отклонить';
+        decline.dataset.gameInviteAction = 'decline'; decline.dataset.inviteId = invite.id;
+        actions.append(accept, decline); row.append(info, actions); host.append(row);
+      });
+    }
+    const status = $('gameSessionStatus');
+    if (status) status.textContent = activeGameSession
+      ? 'Твой мир открыт для друзей. Приглашения доступны.'
+      : 'Открой одиночный мир через лаунчер, чтобы отправлять приглашения.';
+  };
+  $('friendsList')?.addEventListener('click', async event => {
+    const button = event.target.closest('[data-game-invite]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await api('/api/game-invites', { method: 'POST', body: JSON.stringify({ action: 'invite', targetId: button.dataset.gameInvite }) });
+      friendMessage('Приглашение отправлено.');
+    } catch (error) {
+      friendMessage(error.message || 'Не удалось отправить приглашение.', true);
+      button.disabled = false;
+    }
+  });
+  $('gameInvitesList')?.addEventListener('click', async event => {
+    const button = event.target.closest('[data-game-invite-action]');
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    try {
+      const result = await api('/api/game-invites', { method: 'POST', body: JSON.stringify({
+        action: button.dataset.gameInviteAction, inviteId: button.dataset.inviteId
+      })});
+      if (button.dataset.gameInviteAction === 'accept' && result.connection?.address) {
+        await navigator.clipboard?.writeText(result.connection.address).catch(() => {});
+        friendMessage('Приглашение принято. Адрес мира скопирован: ' + result.connection.address);
+      } else friendMessage('Приглашение отклонено.');
+      await loadGameInvites();
+    } catch (error) {
+      friendMessage(error.message || 'Приглашение больше недоступно.', true);
+      button.disabled = false;
+    }
+  });
+  document.querySelectorAll('[data-cabinet-tab="friends"],[data-drawer-tab="friends"]').forEach(el =>
+    el.addEventListener('click', () => loadGameInvites().catch(error => friendMessage(error.message || 'Не удалось загрузить приглашения.', true))));
+  loadGameInvites().catch(() => {});
+  setInterval(() => {
+    if (!document.hidden && document.querySelector('[data-cabinet-tab="friends"].active'))
+      loadGameInvites().catch(() => {});
+  }, 15000);
+
   const updateBanner=url=>{document.querySelectorAll("[data-profile-cover]").forEach(el=>{el.style.backgroundImage=url?'linear-gradient(0deg,#080a18a8,#080a1840),url("'+url+'")':"linear-gradient(110deg,#202a50 0%,#29234d 48%,#142b43 100%)";});};
    const updateAvatars=(url,name,email)=>{const initial=(name||email||'M').trim().charAt(0).toUpperCase();document.querySelectorAll('[data-profile-avatar]').forEach(img=>{const fallback=img.parentElement?.querySelector('[data-avatar-initials]');if(url){img.hidden=true;if(fallback)fallback.hidden=true;img.onload=()=>{img.hidden=false;if(fallback)fallback.hidden=true;};img.onerror=()=>{img.hidden=true;if(fallback)fallback.hidden=false;};img.src=url;}else{img.removeAttribute('src');img.hidden=true;if(fallback)fallback.hidden=false;}});document.querySelectorAll('[data-avatar-initials]').forEach(el=>{el.textContent=initial;if(!url)el.hidden=false;});document.querySelectorAll('[data-profile-name]').forEach(el=>el.textContent=name||'Пользователь');document.querySelectorAll('[data-profile-email]').forEach(el=>el.textContent=email||'');};
   const table=(hostId,headers,rows,emptyTitle,emptyText)=>{const host=$(hostId);if(!host)return;host.replaceChildren();if(!rows.length){host.className='cabinet-empty compact';const b=document.createElement('b');b.textContent=emptyTitle;const p=document.createElement('p');p.textContent=emptyText;host.append(b,p);return;}host.className='admin-table-wrap';const t=document.createElement('table'),thead=document.createElement('thead'),hr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.append(th);});thead.append(hr);t.append(thead);const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(v=>{const td=document.createElement('td');td.textContent=v??'—';tr.append(td);});body.append(tr);});t.append(body);host.append(t);};
