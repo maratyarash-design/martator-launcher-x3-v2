@@ -230,7 +230,7 @@ window.addEventListener('load',async()=>{
     const status = $('gameSessionStatus');
     if (status) status.textContent = activeGameSession
       ? 'Твой мир открыт для друзей. Приглашения доступны.'
-      : 'Открой одиночный мир через лаунчер, чтобы отправлять приглашения.';
+      : 'Для хостинга выбери Fabric 1.21.1, открой одиночный мир и нажми Esc → Открыть для сети. После появления адреса e4mc можно приглашать друзей.';
   };
   $('friendsList')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-game-invite]');
