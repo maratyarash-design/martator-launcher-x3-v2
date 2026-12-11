@@ -56,11 +56,15 @@ export async function onRequestGet(context) {
     const friends = mapped.filter(e => e.status === "accepted");
     const friendIds = friends.map(e => e.user?.id).filter(Boolean);
     if (friendIds.length) {
-      const sessions = await dbRequest(context.env,
-        "martator_game_sessions?select=host_id&host_id=in.(" + friendIds.join(",") +
-        ")&status=eq.active&expires_at=gt." + encodeURIComponent(new Date().toISOString()));
-      for (const session of sessions || []) {
-        if (profiles[session.host_id]) profiles[session.host_id].is_playing_world = true;
+      try {
+        const sessions = await dbRequest(context.env,
+          "martator_game_sessions?select=host_id&host_id=in.(" + friendIds.join(",") +
+          ")&status=eq.active&expires_at=gt." + encodeURIComponent(new Date().toISOString()));
+        for (const session of sessions || []) {
+          if (profiles[session.host_id]) profiles[session.host_id].is_playing_world = true;
+        }
+      } catch {
+        // Keep the existing friends list available until the game-invitation SQL migration is applied.
       }
     }
     const incoming = mapped.filter(e => e.status === "pending" && e.direction === "incoming");
