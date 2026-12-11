@@ -86,7 +86,7 @@ export async function onRequestPost(context) {
       if (existing) {
         await dbRequest(context.env, "martator_game_sessions?id=eq." + existing.id, {
           method: "PATCH", headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ join_address: address, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 120000) })
+          body: JSON.stringify({ join_address: address, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 600000) })
         });
         return json({ success: true, sessionId: existing.id, expiresInSeconds: 120 });
       }
