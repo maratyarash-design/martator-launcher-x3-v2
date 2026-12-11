@@ -79,9 +79,16 @@ export async function onRequestPost(context) {
       const address = safeAddress(input.address);
       if (!address) return json({ error: "Укажи действующий адрес e4mc вида имя.e4mc.link:25565." }, 400);
       const version = String(input.minecraftVersion || "");
-      if (!/^1\.21\.1$/.test(version)) return json({ error: "Пока поддерживается только Minecraft 1.21.1." }, 400);
-      const loader = String(input.loader || "fabric").toLowerCase();
-      if (loader !== "fabric") return json({ error: "Для совместимости сейчас поддерживается Fabric." }, 400);
+      if (!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(version)) return json({ error: "Укажи корректную стабильную версию Minecraft." }, 400);
+      const loader = String(input.loader || "").toLowerCase();
+      if (!["fabric", "forge", "neoforge", "quilt"].includes(loader)) return json({ error: "Неподдерживаемый загрузчик Minecraft." }, 400);
+      const compatibilityUrl = "https://api.modrinth.com/v2/project/qANg5Jrr/version?" + new URLSearchParams({ game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]), include_changelog: "false" });
+      const compatibilityResponse = await fetch(compatibilityUrl, { headers: { "User-Agent": "MARTATOR-Launcher-X3/0.1.0", "Accept": "application/json" } });
+      if (!compatibilityResponse.ok) return json({ error: "Не удалось проверить совместимость e4mc. Попробуй позже." }, 503);
+      const compatibleVersions = await compatibilityResponse.json();
+      if (!Array.isArray(compatibleVersions) || !compatibleVersions.some(item => (item.game_versions || []).includes(version) && (item.loaders || []).includes(loader))) {
+        return json({ error: "Для Minecraft " + version + " / " + loader + " нет опубликованной совместимой версии e4mc." }, 400);
+      }
       const existing = await currentSession(context.env, userId);
       if (existing) {
         await dbRequest(context.env, "martator_game_sessions?id=eq." + existing.id, {
