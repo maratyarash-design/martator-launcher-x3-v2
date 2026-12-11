@@ -21,6 +21,15 @@ function safeAddress(value) {
   return match[1] + ":" + port;
 }
 
+async function isStableMinecraftRelease(version) {
+  const response = await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", {
+    headers: { "Accept": "application/json" }
+  });
+  if (!response.ok) throw new Error("Не удалось проверить стабильную версию Minecraft.");
+  const manifest = await response.json();
+  return Array.isArray(manifest.versions) && manifest.versions.some(item => item.id === version && item.type === "release");
+}
+
 async function currentSession(env, userId) {
   const rows = await dbRequest(env,
     "martator_game_sessions?select=id,host_id,minecraft_version,loader,status,expires_at,updated_at&host_id=eq." +
@@ -80,6 +89,7 @@ export async function onRequestPost(context) {
       if (!address) return json({ error: "Укажи действующий адрес e4mc вида имя.e4mc.link:25565." }, 400);
       const version = String(input.minecraftVersion || "");
       if (!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(version)) return json({ error: "Укажи корректную стабильную версию Minecraft." }, 400);
+      if (!await isStableMinecraftRelease(version)) return json({ error: "Эта версия Minecraft не является стабильным релизом." }, 400);
       const loader = String(input.loader || "").toLowerCase();
       if (!["fabric", "forge", "neoforge", "quilt"].includes(loader)) return json({ error: "Неподдерживаемый загрузчик Minecraft." }, 400);
       const compatibilityUrl = "https://api.modrinth.com/v2/project/qANg5Jrr/version?" + new URLSearchParams({ game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]), include_changelog: "false" });
@@ -93,7 +103,7 @@ export async function onRequestPost(context) {
       if (existing) {
         await dbRequest(context.env, "martator_game_sessions?id=eq." + existing.id, {
           method: "PATCH", headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ join_address: address, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 600000) })
+          body: JSON.stringify({ join_address: address, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 120000) })
         });
         return json({ success: true, sessionId: existing.id, expiresInSeconds: 120 });
       }
