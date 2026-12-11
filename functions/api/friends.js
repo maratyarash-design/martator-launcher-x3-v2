@@ -4,12 +4,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const query = values => new URLSearchParams(values).toString();
 
 const isOnline = profile => !!profile?.last_seen_at && Date.now() - Date.parse(profile.last_seen_at) <= 120000;
+const isPlaying = profile => !!profile?.last_game_seen_at && Date.now() - Date.parse(profile.last_game_seen_at) <= 120000;
 
 async function profilesFor(env, ids) {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return {};
-  const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url,last_seen_at&id=in.(" + unique.join(",") + ")");
-  return Object.fromEntries((rows || []).map(p => [p.id, { ...p, is_online: isOnline(p) }]));
+  const rows = await dbRequest(env, "profiles?select=id,display_name,avatar_url,last_seen_at,last_game_seen_at&id=in.(" + unique.join(",") + ")");
+  return Object.fromEntries((rows || []).map(p => [p.id, { ...p, is_online: isOnline(p), is_playing: isPlaying(p) }]));
 }
 
 export async function onRequestGet(context) {
