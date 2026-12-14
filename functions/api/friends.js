@@ -100,7 +100,7 @@ export async function onRequestPost(context) {
       return json({ success: true });
     }
     // Called by the desktop launcher only while a Minecraft process is running.
-    if (input.action === "game-heartbeat") {
+    if (input.action === "game-heartbeat" || input.action === "game-stop") {
       const now = new Date();
       const rows = await dbRequest(context.env,
         "profiles?select=playtime_seconds,last_game_seen_at&id=eq." + userId + "&limit=1");
@@ -111,9 +111,12 @@ export async function onRequestPost(context) {
       await dbRequest(context.env, "profiles?id=eq." + userId, {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ playtime_seconds: total, last_game_seen_at: now.toISOString() })
+        body: JSON.stringify({
+          playtime_seconds: total,
+          last_game_seen_at: input.action === "game-stop" ? null : now.toISOString()
+        })
       });
-      return json({ success: true, added_seconds: credited, playtime_seconds: total });
+      return json({ success: true, added_seconds: credited, playtime_seconds: total, playing: input.action !== "game-stop" });
     }
     if (input.action === "send") {
       const targetId = String(input.targetId || "");
