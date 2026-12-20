@@ -3,8 +3,14 @@ import { authenticate, dbRequest, json } from "../_shared/admin.js";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const query = values => new URLSearchParams(values).toString();
 
-const isOnline = profile => !!profile?.last_seen_at && Date.now() - Date.parse(profile.last_seen_at) <= 120000;
-const isPlaying = profile => !!profile?.last_game_seen_at && Date.now() - Date.parse(profile.last_game_seen_at) <= 120000;
+const isRecent = value => {
+  if (!value) return false;
+  const timestamp = Date.parse(value);
+  const age = Date.now() - timestamp;
+  return Number.isFinite(timestamp) && age >= 0 && age <= 120000;
+};
+const isOnline = profile => isRecent(profile?.last_seen_at);
+const isPlaying = profile => isRecent(profile?.last_game_seen_at);
 
 async function profilesFor(env, ids) {
   const unique = [...new Set(ids.filter(Boolean))];
