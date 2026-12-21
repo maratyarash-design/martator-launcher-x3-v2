@@ -137,6 +137,37 @@ window.addEventListener('load',async()=>{
  const $=id=>document.getElementById(id);const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
  const showMessage=(id,message,error=false)=>{const el=$(id);if(!el)return;el.textContent=message;el.hidden=false;el.classList.toggle('account-error',error);};
  const cfg=window.MARTATOR_CONFIG||{};
+ // Enforce account suspension across public pages and the personal cabinet.
+ const showAccountBlock=payload=>{
+  if(document.getElementById('martatorAccountBlockOverlay'))return;
+  const overlay=document.createElement('div');overlay.id='martatorAccountBlockOverlay';
+  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'2147483647',display:'grid',placeItems:'center',padding:'22px',background:'rgba(3,5,10,.94)',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)'});
+  const panel=document.createElement('section');panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','martatorBlockTitle');
+  Object.assign(panel.style,{width:'min(100%,520px)',maxHeight:'90vh',overflowY:'auto',padding:'clamp(24px,5vw,38px)',border:'1px solid rgba(255,105,105,.38)',borderRadius:'24px',background:'linear-gradient(145deg,#171a22,#090b10)',boxShadow:'0 30px 100px rgba(0,0,0,.65)',color:'#f4f6fb',fontFamily:'inherit',textAlign:'left'});
+  const mark=document.createElement('div');mark.textContent='MARTATOR X3';Object.assign(mark.style,{fontSize:'12px',fontWeight:'800',letterSpacing:'3px',color:'#a9b5ca',marginBottom:'20px'});
+  const title=document.createElement('h1');title.id='martatorBlockTitle';title.textContent='Доступ к аккаунту ограничен';Object.assign(title.style,{fontSize:'clamp(24px,5vw,32px)',lineHeight:'1.15',margin:'0 0 12px',color:'#fff'});
+  const intro=document.createElement('p');intro.textContent='Администратор MARTATOR ограничил доступ к сайту и лаунчеру.';Object.assign(intro.style,{color:'#c4cad5',lineHeight:'1.6',margin:'0 0 18px'});
+  const reasonLabel=document.createElement('div');reasonLabel.textContent='ПРИЧИНА БЛОКИРОВКИ';Object.assign(reasonLabel.style,{fontSize:'11px',letterSpacing:'1.5px',fontWeight:'800',color:'#ff9b9b',marginBottom:'8px'});
+  const reason=document.createElement('div');reason.textContent=payload.reason||payload.error||'Причина не указана.';Object.assign(reason.style,{padding:'15px',borderRadius:'13px',background:'rgba(255,255,255,.055)',border:'1px solid rgba(255,255,255,.09)',color:'#f2f3f6',lineHeight:'1.55',overflowWrap:'anywhere'});
+  const help=document.createElement('p');help.textContent='Если считаешь, что блокировка выдана ошибочно, обратись в поддержку Telegram.';Object.assign(help.style,{color:'#aeb6c4',lineHeight:'1.55',margin:'20px 0 14px'});
+  const link=document.createElement('a');link.href='https://t.me/Pastamatia';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Написать в поддержку Telegram';Object.assign(link.style,{display:'flex',justifyContent:'center',alignItems:'center',minHeight:'50px',padding:'12px 18px',borderRadius:'12px',background:'linear-gradient(110deg,#8b7bff,#5d8dff)',color:'#fff',fontWeight:'800',textDecoration:'none',textAlign:'center'});
+  panel.append(mark,title,intro,reasonLabel,reason,help,link);overlay.append(panel);document.body.append(overlay);document.body.style.overflow='hidden';
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();link.focus();}},true);link.focus();
+ };
+ const checkAccountRestriction=async client=>{
+  try{const{data:{session}}=await client.auth.getSession();if(!session?.access_token)return false;
+   const response=await fetch('/api/launcher/license',{headers:{Authorization:'Bearer '+session.access_token,Accept:'application/json'},cache:'no-store'});
+   const data=await response.json().catch(()=>({}));
+   if(response.status===403&&data.code==='ACCOUNT_BLOCKED'){showAccountBlock(data);return true;}
+  }catch(error){console.warn('MARTATOR account access check failed:',error.message);}
+  return false;
+ };
+ if(window.supabase?.createClient&&cfg.SUPABASE_URL&&!cfg.SUPABASE_URL.includes('YOUR_PROJECT_REF')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE')){
+  const accessClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  if(await checkAccountRestriction(accessClient))return;
+  if(!window.__martatorRestrictionTimer){window.__martatorRestrictionTimer=setInterval(()=>checkAccountRestriction(accessClient),60000);}
+  accessClient.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>checkAccountRestriction(accessClient),0);});
+ }
  if(!$('authLoading')){try{if(window.supabase?.createClient&&cfg.SUPABASE_URL&&!cfg.SUPABASE_URL.includes('YOUR_PROJECT_REF')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE')){const publicClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});window.martatorSupabase=publicClient;startMartatorPresence(publicClient);document.querySelectorAll('[data-plan]').forEach(button=>button.addEventListener('click',async()=>{
  const plan=button.dataset.plan;const modalBox=document.querySelector('#modal .modal');if(!modalBox)return;
  let area=document.getElementById('checkoutArea');if(!area){area=document.createElement('div');area.id='checkoutArea';modalBox.append(area);}
