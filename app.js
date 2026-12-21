@@ -143,20 +143,22 @@ window.addEventListener('load',async()=>{
  const oldLink=modalBox.querySelector('a.button.primary');if(oldLink)oldLink.hidden=true;area.textContent='Подготавливаем безопасный заказ…';
  try{
   const {data:{session}}=await publicClient.auth.getSession();if(!session?.access_token){location.href='account.html';return;}
-  const res=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan}),cache:'no-store'});
+  const selected=form.querySelector('input[name="paymentType"]:checked')?.value||"yoomoney";
+  const res=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan,payment_method:selected}),cache:'no-store'});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Не удалось создать заказ.');
-  const p=data.payment;const form=document.createElement('form');form.method='POST';form.action=p.action;
+  const p=data.payment;if(p.provider==="crypto"){area.textContent="Счёт создан. Открываем безопасную оплату "+p.asset+"…";location.href=p.url;return;}const form=document.createElement('form');form.method='POST';form.action=p.action;
   const hidden=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value);form.append(input);};
   hidden('receiver',p.receiver);hidden('quickpay-form',p['quickpay-form']);hidden('sum',p.sum);hidden('label',p.label);hidden('successURL',p.successURL);
   const note=document.createElement('p');note.textContent='Выбери способ оплаты в ЮMoney. После подтверждения перевода вернись в MARTATOR — ключ появится в личном кабинете.';form.append(note);
   const choices=document.createElement('div');choices.className='checkout-payment-choices';choices.setAttribute('aria-label','Выбор способа оплаты');
-  [['PC','ЮMoney','Оплата через кошелёк ЮMoney','yoomoney'],['AC','Банковская карта','Оплата картой Visa, Mastercard или МИР','bank-card']].forEach(([value,label,description,kind],i)=>{
+  [['PC','ЮMoney','Оплата через кошелёк ЮMoney','yoomoney','yoomoney'],['AC','Банковская карта','Оплата картой Visa, Mastercard или МИР','bank-card','bank-card'],['TON','TON','Криптовалюта TON через Crypto Pay','crypto-ton','ton'],['USDT','USDT','Стейблкоин USDT через Crypto Pay','crypto-usdt','usdt']].forEach(([value,label,description,kind],i)=>{
    const l=document.createElement('label');l.className='checkout-payment-option'+(i===0?' selected':'');
-   const r=document.createElement('input');r.type='radio';r.name='paymentType';r.value=value;r.checked=i===0;
+   const r=document.createElement('input');r.type='radio';r.name='paymentType';r.value=paymentValue||value;r.checked=i===0;
    r.addEventListener('change',()=>{choices.querySelectorAll('.checkout-payment-option').forEach(x=>x.classList.toggle('selected',x.contains(r)));});
    const icon=document.createElement('span');icon.className='checkout-payment-icon '+kind;icon.setAttribute('aria-hidden','true');
    if(kind==='yoomoney'){icon.innerHTML='<span class="yoomoney-mark">Ю</span>';}
-   else{icon.textContent='💳';icon.setAttribute('aria-label','Банковская карта');}
+   else if(kind==='bank-card'){icon.textContent='💳';icon.setAttribute('aria-label','Банковская карта');}
+   else{icon.textContent=kind==='crypto-ton'?'💎':'₮';icon.setAttribute('aria-label',label);}
    const copy=document.createElement('span');copy.className='checkout-payment-copy';
    const title=document.createElement('strong');title.textContent=label;
    const sub=document.createElement('small');sub.textContent=description;
