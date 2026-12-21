@@ -399,3 +399,23 @@ body.shader-image-viewer-open{overflow:hidden}
 
 .checkout-payment-icon.crypto-ton{background:linear-gradient(145deg,#168bd2,#65c8ff);color:#fff;font-size:25px}
 .checkout-payment-icon.crypto-usdt{background:linear-gradient(145deg,#168c73,#40d4a9);color:#fff;font-size:25px}
+
+
+/* Keep the plan/payment dialog scrollable on small screens (including iOS). */
+#modal.modal-backdrop{
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  align-items:center;
+}
+#modal .modal{
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+@media(max-width:600px){
+  #modal.modal-backdrop{padding:12px;align-items:flex-start;}
+  #modal .modal{margin:auto 0;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:28px 20px;}
+}
