@@ -396,3 +396,52 @@ body.shader-image-viewer-open{overflow:hidden}
 @media(max-width:650px){
   .hero h1{line-height:.88;letter-spacing:-.045em;}
 }
+
+/* Canonical MARTATOR header/footer wordmark: identical on every page */
+.topbar > .brand,
+.site-footer > .brand,
+footer > .brand {
+  display:flex !important;
+  align-items:center !important;
+  gap:13px !important;
+  font-family:Arial,Arial,sans-serif !important;
+  font-size:13px !important;
+  font-weight:800 !important;
+  letter-spacing:2px !important;
+  line-height:1 !important;
+  color:var(--text) !important;
+  text-decoration:none !important;
+}
+.topbar > .brand .brand-mark,
+.site-footer > .brand .brand-mark,
+footer > .brand .brand-mark {
+  width:34px !important;
+  height:34px !important;
+  min-width:34px !important;
+  display:grid !important;
+  place-items:center !important;
+  border:1px solid #9a84ff !important;
+  border-radius:11px !important;
+  transform:rotate(-12deg) !important;
+  color:#c7baff !important;
+  box-shadow:0 0 25px #795cff55 !important;
+  font-size:17px !important;
+  line-height:1 !important;
+  letter-spacing:0 !important;
+}
+.topbar > .brand .brand-word,
+.site-footer > .brand .brand-word,
+footer > .brand .brand-word {
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  font:inherit !important;
+  letter-spacing:inherit !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+}
+.topbar > .brand .brand-x,
+.site-footer > .brand .brand-x,
+footer > .brand .brand-x {
+  color:#9e87ff !important;
+}
