@@ -168,7 +168,7 @@ window.addEventListener('load',async()=>{
    const selected=form.querySelector('input[name="paymentType"]:checked')?.value;
    if(selected!=="ton"&&selected!=="usdt")return;
    e.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Создаём криптосчёт…';
-   try{const cryptoRes=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan,payment_method:selected}),cache:'no-store'});const cryptoData=await cryptoRes.json().catch(()=>({}));if(!cryptoRes.ok||!cryptoData.payment?.url)throw new Error(cryptoData.error||'Не удалось создать криптосчёт.');location.href=cryptoData.payment.url;}
+   try{const cryptoRes=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan,payment_method:selected,order_label:p.label}),cache:'no-store'});const cryptoData=await cryptoRes.json().catch(()=>({}));if(!cryptoRes.ok||!cryptoData.payment?.url)throw new Error(cryptoData.error||'Не удалось создать криптосчёт.');location.href=cryptoData.payment.url;}
    catch(err){button.disabled=false;button.textContent='Повторить';const msg=document.createElement('p');msg.textContent=err.message;msg.className='account-error';form.append(msg);}
   });
   const submit=document.createElement('button');submit.type='submit';submit.className='button primary';submit.textContent='Перейти к оплате '+p.sum+' ₽';form.append(submit);area.replaceChildren(form);
