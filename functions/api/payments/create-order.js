@@ -10,7 +10,7 @@ export async function onRequestPost(context) {
   const auth = await authenticate(context);
   if (auth.response) return auth.response;
   const { env } = context;
-  if (!env.SUPABASE_SERVICE_ROLE_KEY || !env.YOOMONEY_WALLET_NUMBER) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ error: "Платёжный сервер ещё не настроен." }, 503);
   }
   let input;
@@ -53,6 +53,7 @@ export async function onRequestPost(context) {
     }
   }
   if (paymentMethod !== "yoomoney") return json({ error: "Неизвестный способ оплаты." }, 400);
+  if (!env.YOOMONEY_WALLET_NUMBER) return json({ error: "Оплата ЮMoney пока не настроена." }, 503);
 
   try {
     const label = "MARTATOR-" + crypto.randomUUID().replace(/-/g, "");
