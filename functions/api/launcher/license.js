@@ -11,6 +11,14 @@ export async function onRequestGet(context) {
   }
 
   try {
+    const blocked = await dbRequest(
+      context.env,
+      "martator_account_blocks?select=user_id,email,reason,blocked_at&user_id=eq." + encodeURIComponent(auth.user.id) + "&limit=1"
+    );
+    if (blocked?.length) {
+      return json({ error: "Аккаунт заблокирован администратором MARTATOR. Обратись в поддержку.", code: "ACCOUNT_BLOCKED" }, 403);
+    }
+
     const rows = await dbRequest(
       context.env,
       "martator_licenses?select=id,plan,status,expires_at,created_at&user_id=eq." +
