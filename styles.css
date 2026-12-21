@@ -396,3 +396,6 @@ body.shader-image-viewer-open{overflow:hidden}
 @media(max-width:650px){
   .hero h1{line-height:.88;letter-spacing:-.045em;}
 }
+
+.checkout-payment-icon.crypto-ton{background:linear-gradient(145deg,#168bd2,#65c8ff);color:#fff;font-size:25px}
+.checkout-payment-icon.crypto-usdt{background:linear-gradient(145deg,#168c73,#40d4a9);color:#fff;font-size:25px}
