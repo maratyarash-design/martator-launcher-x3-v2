@@ -445,3 +445,10 @@ footer > .brand .brand-word {
 footer > .brand .brand-x {
   color:#9e87ff !important;
 }
+
+/* Header emblem mirrors the central hero logo */
+.topbar > .brand-emblem { width:64px; height:64px; min-width:64px; margin:0; position:relative; display:grid; place-items:center; flex:0 0 64px; text-decoration:none; }
+.topbar > .brand-emblem .logo-ring { position:absolute; inset:3px; border:1px solid #a48cff88; border-radius:19px; transform:rotate(45deg); box-shadow:0 0 30px #765aff35,inset 0 0 20px #765aff18; animation:none; }
+.topbar > .brand-emblem .logo-core { position:relative; font-size:29px; font-weight:800; letter-spacing:-4px; line-height:1; background:linear-gradient(135deg,#fff,#a9a0ff 65%,#68dfff); background-clip:text; color:transparent; }
+.topbar > .brand-emblem .logo-core span { font-size:10px; letter-spacing:-1px; }
+@media(max-width:700px){.topbar > .brand-emblem{width:64px;height:64px;min-width:64px;flex-basis:64px}}
