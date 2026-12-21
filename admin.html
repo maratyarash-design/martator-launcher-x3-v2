@@ -83,6 +83,18 @@
         <section style="margin-top:30px"><div class="admin-top"><div><h2 class="admin-section-title" style="margin:0">Лицензии и подписки</h2><p class="admin-small">Выдавай ключ конкретному аккаунту или оставь ID пустым: тогда ключ активирует первый пользователь, который введёт его в личном кабинете.</p></div><button class="button secondary" id="refreshLicenses" type="button">Обновить лицензии</button></div>
           <form id="createLicenseForm" class="admin-toolbar" style="align-items:center"><input id="licenseUser" placeholder="ID пользователя Supabase (необязательно)"  style="min-width:260px;padding:12px;border-radius:10px;background:#070d17;color:#eef6ff;border:1px solid rgba(143,196,255,.22);font:inherit"><select id="licensePlan" required style="padding:12px;border-radius:10px;background:#070d17;color:#eef6ff;border:1px solid rgba(143,196,255,.22)"><option value="FREE">FREE — бесплатно</option><option value="START">START — 30 дней</option><option value="PRO">PRO — 5 месяцев</option><option value="LIFETIME">LIFETIME — навсегда</option></select><button class="button primary" type="submit">Создать ключ</button></form>
           <p id="newLicenseKey" class="admin-message" hidden></p><div class="admin-table-wrap"><table style="min-width:650px"><thead><tr><th>Пользователь ID</th><th>Тариф</th><th>Создана</th><th>Истекает</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="licensesBody"><tr><td colspan="6">Загрузка…</td></tr></tbody></table></div></section>
+          <section style="margin-top:30px" id="accountModeration">
+            <h2 class="admin-section-title">Блокировка аккаунтов</h2>
+            <p class="admin-small">Введи email пользователя MARTATOR. Заблокированный аккаунт не сможет пройти проверку доступа лаунчера. Разблокировка восстанавливает доступ.</p>
+            <form id="accountBlockForm" class="admin-toolbar" style="align-items:center">
+              <input id="accountBlockEmail" type="email" required autocomplete="off" placeholder="user@example.com" aria-label="Email аккаунта для блокировки">
+              <input id="accountBlockReason" type="text" maxlength="300" placeholder="Причина (необязательно)" aria-label="Причина блокировки">
+              <button class="button primary" type="submit">Заблокировать</button>
+              <button class="button secondary" id="unblockAccount" type="button">Разблокировать</button>
+              <button class="button secondary" id="refreshBlocked" type="button">Обновить список</button>
+            </form>
+            <div class="admin-table-wrap"><table style="min-width:600px"><thead><tr><th>Email</th><th>Причина</th><th>Дата блокировки</th><th>Действие</th></tr></thead><tbody id="blockedAccountsBody"><tr><td colspan="4">Загрузка…</td></tr></tbody></table></div>
+          </section>
           <section style="margin-top:30px"><h2>Платежи и покупки</h2><p class="admin-message">История платежей появится после подключения Platega и подтверждения платежей серверным webhook. Сейчас реальные платежи в проект не поступают, поэтому здесь не отображаются фиктивные заказы.</p></section>
           <section style="margin-top:24px"><h2>Настройки и права</h2><p class="admin-message">SUPER ADMIN имеет полный доступ к функциям этой панели. Список аккаунтов и управление ролями удалены. Обычные пользователи не имеют доступа к этой панели. Проверка владельца выполняется сервером.</p></section>
       </div>
