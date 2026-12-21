@@ -24,12 +24,21 @@ export async function onRequestPost(context) {
   if (paymentMethod === "ton" || paymentMethod === "usdt") {
     if (!env.CRYPTO_PAY_API_TOKEN) return json({ error: "Криптооплата пока не настроена: отсутствует токен Crypto Pay." }, 503);
     try {
-      const label = "MARTATOR-" + crypto.randomUUID().replace(/-/g, "");
-      const rows = await dbRequest(env, "martator_payment_orders", {
-        method: "POST", headers: { Prefer: "return=representation" },
-        body: JSON.stringify([{ user_id: auth.user.id, label, plan, amount_rub: pricing.amount, status: "pending" }])
-      });
-      if (!rows?.[0]) throw new Error("Не удалось создать заказ.");
+      let label = String(input.order_label || "");
+      let order;
+      if (label) {
+        const existing = await dbRequest(env, "martator_payment_orders?select=id,user_id,plan,amount_rub,status&label=eq." + encodeURIComponent(label) + "&user_id=eq." + encodeURIComponent(auth.user.id) + "&limit=1");
+        order = existing?.[0];
+        if (!order || order.status !== "pending" || order.plan !== plan || Number(order.amount_rub) !== pricing.amount) throw new Error("Заказ не найден или уже обработан.");
+      } else {
+        label = "MARTATOR-" + crypto.randomUUID().replace(/-/g, "");
+        const rows = await dbRequest(env, "martator_payment_orders", {
+          method: "POST", headers: { Prefer: "return=representation" },
+          body: JSON.stringify([{ user_id: auth.user.id, label, plan, amount_rub: pricing.amount, status: "pending" }])
+        });
+        order = rows?.[0];
+      }
+      if (!order) throw new Error("Не удалось создать заказ.");
       const asset = paymentMethod === "ton" ? "TON" : "USDT";
       const response = await fetch("https://pay.crypt.bot/api/createInvoice", {
         method: "POST",
@@ -47,7 +56,7 @@ export async function onRequestPost(context) {
       await dbRequest(env, "martator_payment_orders?label=eq." + encodeURIComponent(label), {
         method: "PATCH", body: JSON.stringify({ crypto_invoice_id: String(invoice.result.invoice_id), payment_method: asset })
       });
-      return json({ order: { id: rows[0].id, label, plan, amount: pricing.amount }, payment: { provider: "crypto", asset, url: invoice.result.bot_invoice_url } }, 201);
+      return json({ order: { id: order.id, label, plan, amount: pricing.amount }, payment: { provider: "crypto", asset, url: invoice.result.bot_invoice_url } }, 201);
     } catch (error) {
       return json({ error: error.message || "Не удалось создать криптосчёт." }, 502);
     }
