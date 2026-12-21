@@ -16,7 +16,7 @@ export async function onRequestGet(context) {
       "martator_account_blocks?select=user_id,email,reason,blocked_at&user_id=eq." + encodeURIComponent(auth.user.id) + "&limit=1"
     );
     if (blocked?.length) {
-      return json({ error: "Аккаунт заблокирован администратором MARTATOR. Обратись в поддержку.", code: "ACCOUNT_BLOCKED" }, 403);
+      return json({ error: "Аккаунт заблокирован администратором MARTATOR.", code: "ACCOUNT_BLOCKED", reason: blocked[0].reason || "Причина не указана.", supportUrl: "https://t.me/Pastamatia" }, 403);
     }
 
     const rows = await dbRequest(
