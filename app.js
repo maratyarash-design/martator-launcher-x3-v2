@@ -143,8 +143,7 @@ window.addEventListener('load',async()=>{
  const oldLink=modalBox.querySelector('a.button.primary');if(oldLink)oldLink.hidden=true;area.textContent='Подготавливаем безопасный заказ…';
  try{
   const {data:{session}}=await publicClient.auth.getSession();if(!session?.access_token){location.href='account.html';return;}
-  const selected=form.querySelector('input[name="paymentType"]:checked')?.value||"yoomoney";
-  const res=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan,payment_method:selected}),cache:'no-store'});
+  const res=await fetch('/api/payments/create-order',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({plan,payment_method:"yoomoney"}),cache:'no-store'});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Не удалось создать заказ.');
   const p=data.payment;if(p.provider==="crypto"){area.textContent="Счёт создан. Открываем безопасную оплату "+p.asset+"…";location.href=p.url;return;}const form=document.createElement('form');form.method='POST';form.action=p.action;
   const hidden=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value);form.append(input);};
