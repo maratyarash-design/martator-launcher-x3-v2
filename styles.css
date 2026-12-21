@@ -419,3 +419,14 @@ body.shader-image-viewer-open{overflow:hidden}
   #modal.modal-backdrop{padding:12px;align-items:flex-start;}
   #modal .modal{margin:auto 0;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:28px 20px;}
 }
+
+
+/* TON Connect wallet-only panel */
+.ton-wallet-panel{display:grid;gap:16px;padding:22px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(135deg,#14172aee,#0c1020dd);box-shadow:0 18px 55px #0003}
+.ton-wallet-copy b{font-size:15px;letter-spacing:.3px}.ton-wallet-copy p,.ton-wallet-note{color:#a7aac2;font-size:12px;line-height:1.75;margin:8px 0 0}
+.ton-wallet-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tonConnectButton{min-height:44px;display:flex;align-items:center}
+.ton-wallet-status{font-size:12px;color:#aeb3d0;min-height:18px}
+.ton-wallet-status.is-connected{color:#91e7bd}.ton-wallet-status.is-error{color:#ff9baf}
+.ton-wallet-address{margin:0;padding:12px 14px;max-width:100%;overflow-wrap:anywhere;border:1px solid #ffffff18;border-radius:9px;background:#050713;color:#d9dcff;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.ton-wallet-note{border-top:1px solid #ffffff14;padding-top:12px}
