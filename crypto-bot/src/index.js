@@ -168,4 +168,5 @@ const server = createServer(async (req, res) => {
 server.listen(Number(process.env.PORT || 3000), "0.0.0.0");
 
 bot.catch(error => console.error("Telegram bot error", error));
+await bot.api.setChatMenuButton({ menu_button: { type: "web_app", text: "Открыть кошелёк", web_app: { url: "https://martator-wallet-bot-production.up.railway.app/" } } });
 await bot.start();
