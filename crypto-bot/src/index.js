@@ -1,10 +1,11 @@
 import "dotenv/config";
 import { Bot } from "grammy";
 import Database from "better-sqlite3";
-import { randomBytes, createHash, createCipheriv, createDecipheriv } from "node:crypto";
+import { randomBytes, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from "node:crypto";
 import { mnemonicNew, mnemonicToPrivateKey } from "@ton/crypto";
 import { WalletContractV4 } from "@ton/ton";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { dirname } from "node:path";
 
 const token = process.env.BOT_TOKEN;
@@ -117,6 +118,54 @@ bot.command("apikey", async ctx => {
     "\n\nСохраните его в менеджере секретов. Не отправляйте ключ в чаты и не добавляйте в Git."
   );
 });
+
+
+function verifyTelegramInitData(initData) {
+  if (!initData || initData.length > 8192) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+  const authDate = Number(params.get("auth_date"));
+  if (!hash || !Number.isFinite(authDate) || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+  params.delete("hash");
+  const data = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
+  const secret = createHmac("sha256", "WebAppData").update(token).digest();
+  const expected = createHmac("sha256", secret).update(data).digest("hex");
+  const a = Buffer.from(hash, "hex"), b = Buffer.from(expected, "hex");
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try { return JSON.parse(params.get("user") || "null"); } catch { return null; }
+}
+const miniApp = readFileSync(new URL("../web/index.html", import.meta.url));
+const server = createServer(async (req, res) => {
+  const send = (status, body, type = "application/json; charset=utf-8") => {
+    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    res.end(type.startsWith("application/json") ? JSON.stringify(body) : body);
+  };
+  if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) return send(200, miniApp, "text/html; charset=utf-8");
+  if (req.url === "/health" && req.method === "GET") return send(200, { ok: true, network: "testnet" });
+  if (req.url !== "/api/wallets") return send(404, { error: "Not found" });
+  const user = verifyTelegramInitData(req.headers["x-telegram-init-data"]);
+  if (!user || !admins.has(String(user.id))) return send(401, { error: "Откройте приложение через Telegram под разрешённым аккаунтом." });
+  if (req.method === "GET") {
+    const rows = db.prepare("SELECT id, address, created_at FROM wallets WHERE telegram_user_id = ? ORDER BY id DESC").all(String(user.id));
+    return send(200, { wallets: rows });
+  }
+  if (req.method === "POST") {
+    try {
+      const mnemonic = await mnemonicNew(24);
+      const keyPair = await mnemonicToPrivateKey(mnemonic);
+      const wallet = WalletContractV4.create({ publicKey: keyPair.publicKey, workchain: 0 });
+      const address = wallet.address.toString({ testOnly: true, bounceable: false });
+      const secret = Buffer.concat([keyPair.secretKey, keyPair.publicKey]);
+      db.prepare("INSERT INTO wallets (telegram_user_id, address, encrypted_secret) VALUES (?, ?, ?)").run(String(user.id), address, encryptSecret(secret));
+      return send(201, { address });
+    } catch (error) {
+      console.error("mini app wallet creation failed", error);
+      return send(500, { error: "Не удалось создать тестовый кошелёк." });
+    }
+  }
+  return send(405, { error: "Method not allowed" });
+});
+server.listen(Number(process.env.PORT || 3000), "0.0.0.0");
 
 bot.catch(error => console.error("Telegram bot error", error));
 await bot.start();
