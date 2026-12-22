@@ -127,7 +127,7 @@ function verifyTelegramInitData(initData) {
   const authDate = Number(params.get("auth_date"));
   if (!hash || !Number.isFinite(authDate) || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
   params.delete("hash");
-  const data = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
+  const data = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
   const secret = createHmac("sha256", "WebAppData").update(token).digest();
   const expected = createHmac("sha256", secret).update(data).digest("hex");
   const a = Buffer.from(hash, "hex"), b = Buffer.from(expected, "hex");
