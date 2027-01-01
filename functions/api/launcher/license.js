@@ -9,7 +9,7 @@ function base64UrlEncode(bytes) {
 }
 
 function pemToBytes(pem) {
-  const base64 = pem.replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll("\\n", "").replaceAll("\\r", "").replaceAll(" ", "");
+  const base64 = pem.replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll("\n", "").replaceAll("\r", "").replaceAll(" ", "");
   const binary = atob(base64);
   return Uint8Array.from(binary, character => character.charCodeAt(0));
 }
