@@ -11,6 +11,8 @@ create table if not exists public.martator_friendships (
 create index if not exists martator_friendships_requester_idx on public.martator_friendships(requester_id, status);
 create index if not exists martator_friendships_addressee_idx on public.martator_friendships(addressee_id, status);
 alter table public.martator_friendships enable row level security;
+revoke all on table public.martator_friendships from anon, authenticated;
+grant select, insert, update, delete on table public.martator_friendships to service_role;
 
 -- The Friends API accesses this table with the server-side service role.
 grant usage on schema public to service_role;
