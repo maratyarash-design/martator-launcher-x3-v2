@@ -12,14 +12,15 @@ function json(body, status = 200) {
 
 async function github(context, url, accept = "application/vnd.github+json") {
   const token = context.env.GITHUB_RELEASES_TOKEN;
-  if (!token) throw new Error("GITHUB_RELEASES_TOKEN is not configured");
+  const headers = {
+    Accept: accept,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "MARTATOR-Launcher-Updater"
+  };
+  // Public releases remain readable without a PAT; use one when configured to raise API limits.
+  if (token) headers.Authorization = "Bearer " + token;
   return fetch(url, {
-    headers: {
-      Authorization: "Bearer " + token,
-      Accept: accept,
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "MARTATOR-Launcher-Updater"
-    },
+    headers,
     signal: AbortSignal.timeout(20000)
   });
 }
