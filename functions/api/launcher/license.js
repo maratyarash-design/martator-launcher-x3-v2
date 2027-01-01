@@ -56,49 +56,25 @@ export async function onRequestGet(context) {
       if (!active) {
         return json({ valid: false, plan: null, reason: "NO_ACTIVE_LICENSE" }, 403);
       }
-      const existing = await dbRequest(
-        context.env,
-        "martator_license_devices?select=id,device_id,revoked_at&license_id=eq." +
-          encodeURIComponent(active.id) + "&user_id=eq." + encodeURIComponent(auth.user.id) +
-          "&device_id=eq." + encodeURIComponent(deviceId) + "&limit=1"
-      );
-      const activeDevices = await dbRequest(
-        context.env,
-        "martator_license_devices?select=id,device_id&license_id=eq." +
-          encodeURIComponent(active.id) + "&user_id=eq." + encodeURIComponent(auth.user.id) +
-          "&revoked_at=is.null"
-      );
       const limit = DEVICE_LIMITS[active.plan] ?? null;
-      const deviceAlreadyActive = Boolean(existing?.[0] && !existing[0].revoked_at);
-      if (!deviceAlreadyActive && limit !== null && activeDevices.length >= limit) {
+      const binding = await dbRequest(context.env, "rpc/martator_bind_license_device", {
+        method: "POST",
+        body: JSON.stringify({
+          p_license_id: active.id,
+          p_user_id: auth.user.id,
+          p_device_id: deviceId,
+          p_device_name: deviceName,
+          p_device_limit: limit
+        })
+      });
+      if (!binding?.ok) {
         return json({
           valid: false, plan: active.plan, reason: "DEVICE_LIMIT",
-          deviceLimit: limit, activeDevices: activeDevices.length,
+          deviceLimit: limit, activeDevices: binding?.activeDevices ?? limit,
           error: "Достигнут лимит устройств для тарифа " + active.plan + "."
         }, 403);
       }
-      if (existing?.[0]) {
-        await dbRequest(
-          context.env,
-          "martator_license_devices?id=eq." + encodeURIComponent(existing[0].id) +
-            "&user_id=eq." + encodeURIComponent(auth.user.id),
-          {
-            method: "PATCH",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ device_name: deviceName, last_seen_at: new Date().toISOString(), revoked_at: null })
-          }
-        );
-      } else {
-        await dbRequest(context.env, "martator_license_devices", {
-          method: "POST",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify([{
-            license_id: active.id, user_id: auth.user.id, device_id: deviceId,
-            device_name: deviceName, first_seen_at: new Date().toISOString(), last_seen_at: new Date().toISOString()
-          }])
-        });
-      }
-      device = { id: deviceId, name: deviceName, limit, activeDevices: activeDevices.length + (existing?.[0] ? 0 : 1) };
+      device = { id: deviceId, name: deviceName, limit, activeDevices: binding.activeDevices };
     }
 
     return json({
