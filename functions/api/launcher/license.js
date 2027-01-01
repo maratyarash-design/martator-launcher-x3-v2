@@ -1,5 +1,36 @@
 import { authenticate, dbRequest, json } from "../../_shared/admin.js";
 
+
+// Entitlements are short-lived Ed25519-signed claims bound to the account and device.
+function base64UrlEncode(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+function pemToBytes(pem) {
+  const base64 = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const binary = atob(base64);
+  return Uint8Array.from(binary, character => character.charCodeAt(0));
+}
+
+async function signEntitlement(env, claims) {
+  const result = await dbRequest(env, "rpc/martator_get_entitlement_signing_key", {
+    method: "POST",
+    body: "{}"
+  });
+  const privateKeyPem = typeof result === "string"
+    ? result
+    : result?.martator_get_entitlement_signing_key || result?.[0]?.martator_get_entitlement_signing_key;
+  if (typeof privateKeyPem !== "string" || !privateKeyPem.includes("BEGIN PRIVATE KEY")) {
+    throw new Error("Ключ подписи MARTATOR не настроен.");
+  }
+  const key = await crypto.subtle.importKey("pkcs8", pemToBytes(privateKeyPem), { name: "Ed25519" }, false, ["sign"]);
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify(claims)));
+  const signature = await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(payload));
+  return payload + "." + base64UrlEncode(new Uint8Array(signature));
+}
+
 // Higher rank wins when an account owns multiple valid licenses.
 const PLAN_RANK = { FREE: 1, START: 2, PRO: 3, LIFETIME: 4 };
 const DEVICE_LIMITS = { FREE: 1, START: 2, PRO: 2, LIFETIME: null };
@@ -77,11 +108,30 @@ export async function onRequestGet(context) {
       device = { id: deviceId, name: deviceName, limit, activeDevices: binding.activeDevices };
     }
 
+    let entitlement = null;
+    if (active) {
+      const issuedAt = Math.floor(now / 1000);
+      const licenseExpiry = active.expiresAt ? Math.floor(Date.parse(active.expiresAt) / 1000) : null;
+      const tokenExpiry = Math.min(issuedAt + 300, licenseExpiry ?? Number.MAX_SAFE_INTEGER);
+      entitlement = await signEntitlement(context.env, {
+        v: 1,
+        sub: auth.user.id,
+        licenseId: active.id,
+        plan: active.plan,
+        iat: issuedAt,
+        exp: tokenExpiry,
+        licenseExp: licenseExpiry,
+        deviceId: deviceId || null,
+        deviceLimit: DEVICE_LIMITS[active.plan] ?? null
+      });
+    }
+
     return json({
       valid: Boolean(active),
       plan: active?.plan || null,
       expiresAt: active?.expiresAt || null,
       device,
+      entitlement,
       licenses: licenses.map(({ id, plan, status, expiresAt, createdAt, valid }) => ({
         id, plan, status, expiresAt, createdAt, valid
       }))
