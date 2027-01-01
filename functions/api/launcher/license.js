@@ -69,7 +69,8 @@ export async function onRequestGet(context) {
           "&revoked_at=is.null"
       );
       const limit = DEVICE_LIMITS[active.plan] ?? null;
-      if (!existing?.[0] && limit !== null && activeDevices.length >= limit) {
+      const deviceAlreadyActive = Boolean(existing?.[0] && !existing[0].revoked_at);
+      if (!deviceAlreadyActive && limit !== null && activeDevices.length >= limit) {
         return json({
           valid: false, plan: active.plan, reason: "DEVICE_LIMIT",
           deviceLimit: limit, activeDevices: activeDevices.length,
