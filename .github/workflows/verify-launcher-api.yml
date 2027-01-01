@@ -1,0 +1,29 @@
+name: Verify MARTATOR launcher API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/api/launcher/**"
+      - "functions/_shared/admin.js"
+      - "supabase/martator-*.sql"
+      - ".github/workflows/verify-launcher-api.yml"
+  pull_request:
+    paths:
+      - "functions/api/launcher/**"
+      - "functions/_shared/admin.js"
+      - "supabase/martator-*.sql"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudflare Pages launcher functions
+        run: |
+          node --input-type=module --check < functions/api/launcher/license.js
+          node --input-type=module --check < functions/api/launcher/settings.js
+          node --input-type=module --check < functions/_shared/admin.js
