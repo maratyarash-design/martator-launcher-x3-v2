@@ -11,10 +11,21 @@ export async function onRequestGet(context) {
       "martator_payment_orders?select=plan,amount_rub,paid_amount,status,created_at,paid_at,currency,payment_method&user_id=eq." +
       encodeURIComponent(auth.user.id) + "&status=eq.paid&order=paid_at.desc"
     );
-    const deviceRows = await dbRequest(context.env,
-      "martator_license_devices?select=id,license_id,device_id,device_name,first_seen_at,last_seen_at&user_id=eq." +
-      encodeURIComponent(auth.user.id) + "&revoked_at=is.null&order=last_seen_at.desc"
+    const licenseRows = await dbRequest(context.env,
+      "martator_licenses?select=id,plan,status,expires_at&user_id=eq." +
+      encodeURIComponent(auth.user.id) + "&order=created_at.desc"
     );
+    const planRank = { FREE: 1, START: 2, PRO: 3, LIFETIME: 4 };
+    const activeLicense = (licenseRows || [])
+      .map(row => ({ ...row, plan: row.plan === "ULTRA" ? "PRO" : row.plan }))
+      .filter(row => row.status === "active" && Object.prototype.hasOwnProperty.call(planRank, row.plan) &&
+        (!row.expires_at || Date.parse(row.expires_at) > Date.now()))
+      .sort((a, b) => planRank[b.plan] - planRank[a.plan])[0];
+    const deviceRows = activeLicense ? await dbRequest(context.env,
+      "martator_license_devices?select=id,license_id,device_id,device_name,first_seen_at,last_seen_at&user_id=eq." +
+      encodeURIComponent(auth.user.id) + "&license_id=eq." + encodeURIComponent(activeLicense.id) +
+      "&revoked_at=is.null&order=last_seen_at.desc"
+    ) : [];
     const purchases = (rows || []).map(order => ({
       plan: order.plan,
       amount_minor: Math.round(Number(order.paid_amount ?? order.amount_rub) * 100),
