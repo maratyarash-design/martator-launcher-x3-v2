@@ -85,7 +85,7 @@ export async function onRequestPost(context) {
       if (!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(version)) return json({ error: "Укажи корректную стабильную версию Minecraft." }, 400);
       if (!await isStableMinecraftRelease(version)) return json({ error: "Эта версия Minecraft не является стабильным релизом." }, 400);
       const loader = String(input.loader || "").toLowerCase();
-      if (!["fabric", "forge", "neoforge", "quilt"].includes(loader)) return json({ error: "Неподдерживаемый загрузчик Minecraft." }, 400);
+      if (loader !== "fabric") return json({ error: "Приглашения VoxLink сейчас доступны для проверенных Fabric-профилей MARTATOR." }, 400);
       const compatibilityUrl = "https://api.modrinth.com/v2/project/qqeQJjgq/version?" + new URLSearchParams({ game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]), include_changelog: "false" });
       const compatibilityResponse = await fetch(compatibilityUrl, { headers: { "User-Agent": "MARTATOR-Launcher-X3/0.1.0", "Accept": "application/json" } });
       if (!compatibilityResponse.ok) return json({ error: "Не удалось проверить совместимость VoxLink. Попробуй позже." }, 503);
