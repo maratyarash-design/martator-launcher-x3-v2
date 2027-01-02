@@ -2,7 +2,6 @@ import { authenticate, dbRequest, json } from "../_shared/admin.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const iso = value => new Date(value).toISOString();
-const activeFilter = "status=eq.active&expires_at=gt." + encodeURIComponent(new Date().toISOString());
 
 async function areFriends(env, a, b) {
   const rows = await dbRequest(env,
@@ -11,14 +10,9 @@ async function areFriends(env, a, b) {
   return !!rows?.length;
 }
 
-function safeAddress(value) {
-  const address = String(value || "").trim().toLowerCase();
-  // Only short-lived e4mc relay addresses are accepted; never store local/private LAN endpoints.
-  const match = address.match(/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.e4mc\.link)(?::(\d{1,5}))?$/);
-  if (!match) return null;
-  const port = match[2] ? Number(match[2]) : 25565;
-  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-  return match[1] + ":" + port;
+function safeRoomCode(value) {
+  const code = String(value || "").trim();
+  return /^\d{6}$/.test(code) ? code : null;
 }
 
 async function isStableMinecraftRelease(version) {
@@ -85,31 +79,31 @@ export async function onRequestPost(context) {
   const userId = auth.user.id;
   try {
     if (input.action === "start-session") {
-      const address = safeAddress(input.address);
-      if (!address) return json({ error: "Укажи действующий адрес e4mc вида имя.e4mc.link:25565." }, 400);
+      const roomCode = safeRoomCode(input.roomCode);
+      if (!roomCode) return json({ error: "Укажи шестизначный код комнаты VoxLink." }, 400);
       const version = String(input.minecraftVersion || "");
       if (!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(version)) return json({ error: "Укажи корректную стабильную версию Minecraft." }, 400);
       if (!await isStableMinecraftRelease(version)) return json({ error: "Эта версия Minecraft не является стабильным релизом." }, 400);
       const loader = String(input.loader || "").toLowerCase();
       if (!["fabric", "forge", "neoforge", "quilt"].includes(loader)) return json({ error: "Неподдерживаемый загрузчик Minecraft." }, 400);
-      const compatibilityUrl = "https://api.modrinth.com/v2/project/qANg5Jrr/version?" + new URLSearchParams({ game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]), include_changelog: "false" });
+      const compatibilityUrl = "https://api.modrinth.com/v2/project/qqeQJjgq/version?" + new URLSearchParams({ game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]), include_changelog: "false" });
       const compatibilityResponse = await fetch(compatibilityUrl, { headers: { "User-Agent": "MARTATOR-Launcher-X3/0.1.0", "Accept": "application/json" } });
-      if (!compatibilityResponse.ok) return json({ error: "Не удалось проверить совместимость e4mc. Попробуй позже." }, 503);
+      if (!compatibilityResponse.ok) return json({ error: "Не удалось проверить совместимость VoxLink. Попробуй позже." }, 503);
       const compatibleVersions = await compatibilityResponse.json();
       if (!Array.isArray(compatibleVersions) || !compatibleVersions.some(item => (item.game_versions || []).includes(version) && (item.loaders || []).includes(loader))) {
-        return json({ error: "Для Minecraft " + version + " / " + loader + " нет опубликованной совместимой версии e4mc." }, 400);
+        return json({ error: "Для Minecraft " + version + " / " + loader + " нет опубликованной совместимой версии VoxLink." }, 400);
       }
       const existing = await currentSession(context.env, userId);
       if (existing) {
         await dbRequest(context.env, "martator_game_sessions?id=eq." + existing.id, {
           method: "PATCH", headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ join_address: address, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 120000) })
+          body: JSON.stringify({ join_address: roomCode, minecraft_version: version, loader, updated_at: new Date().toISOString(), expires_at: iso(Date.now() + 120000) })
         });
         return json({ success: true, sessionId: existing.id, expiresInSeconds: 120 });
       }
       const created = await dbRequest(context.env, "martator_game_sessions", {
         method: "POST", headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ host_id: userId, join_address: address, minecraft_version: version, loader, status: "active", expires_at: iso(Date.now() + 120000) })
+        body: JSON.stringify({ host_id: userId, join_address: roomCode, minecraft_version: version, loader, status: "active", expires_at: iso(Date.now() + 120000) })
       });
       return json({ success: true, sessionId: created?.[0]?.id || null, expiresInSeconds: 120 });
     }
@@ -171,9 +165,9 @@ export async function onRequestPost(context) {
         body: JSON.stringify({ status: input.action === "accept" ? "accepted" : "declined" })
       });
       if (input.action === "decline") return json({ success: true });
-      // The private relay address is returned only to the invited friend after an authenticated accept.
+      // The VoxLink room code is returned only to the invited friend after an authenticated accept.
       return json({ success: true, connection: {
-        address: session.join_address,
+        roomCode: session.join_address,
         minecraftVersion: session.minecraft_version,
         loader: session.loader
       }});
